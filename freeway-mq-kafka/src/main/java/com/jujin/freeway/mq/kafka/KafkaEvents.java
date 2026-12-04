@@ -85,7 +85,7 @@ public final class KafkaEvents implements AutoCloseable {
    * Runtime interest (this plane's poll set is broker-side group state; no peer needs advance
    * notice, so registration stays open after composition).
    */
-  private final CopyOnWriteArrayList<Subscription> subscriptions = new CopyOnWriteArrayList<>();
+  private final CopyOnWriteArrayList<Subscription<?>> subscriptions = new CopyOnWriteArrayList<>();
 
   private final LongAdder sent = new LongAdder();
   private final LongAdder sendFailures = new LongAdder();
@@ -148,6 +148,7 @@ public final class KafkaEvents implements AutoCloseable {
     try {
       bytes = codec.toJson(payload).getBytes(StandardCharsets.UTF_8);
     } catch (Exception ex) {
+      sendFailures.increment();
       LOG.warn("Failed to serialize payload for topic '{}' — not sent", topic, ex);
       return;
     }
@@ -208,8 +209,7 @@ public final class KafkaEvents implements AutoCloseable {
     Objects.requireNonNull(topicPrefix, "topicPrefix");
     Objects.requireNonNull(type, "type");
     Objects.requireNonNull(handler, "handler");
-    subscriptions.add(
-        new Subscription(topicPrefix, type, payload -> handler.accept(type.cast(payload))));
+    subscriptions.add(new Subscription<>(topicPrefix, type, handler));
     if (config.topics().stream()
         .noneMatch(t -> t.startsWith(topicPrefix) || topicPrefix.isEmpty())) {
       LOG.warn(
@@ -222,8 +222,8 @@ public final class KafkaEvents implements AutoCloseable {
 
   /** One polled record into this plane: match, decode, deliver. Poison throws. */
   void handle(org.apache.kafka.clients.consumer.ConsumerRecord<String, byte[]> record) {
-    List<Subscription> hits = new ArrayList<>();
-    for (Subscription sub : subscriptions) {
+    List<Subscription<?>> hits = new ArrayList<>();
+    for (Subscription<?> sub : subscriptions) {
       if (sub.prefix().isEmpty() || record.topic().startsWith(sub.prefix())) {
         hits.add(sub);
       }
@@ -247,12 +247,11 @@ public final class KafkaEvents implements AutoCloseable {
     // Decode every match before claiming: a record nobody can read is poison
     // however the window is configured — claiming it would swallow the
     // redelivery the DLQ path needs, and poison must stay loud.
-    record Ready(Subscription sub, Object payload) {}
     List<Ready> ready = new ArrayList<>(hits.size());
     Exception decodeFailure = null;
-    for (Subscription sub : hits) {
+    for (Subscription<?> sub : hits) {
       try {
-        ready.add(new Ready(sub, codec.fromJson(json, sub.type())));
+        ready.add(sub.decode(codec, json));
       } catch (Exception ex) {
         // Undecodable for the declared type: if nobody can read it, the
         // record itself is poison (retry → DLQ by policy).
@@ -270,26 +269,23 @@ public final class KafkaEvents implements AutoCloseable {
     // plane.
     if (seenIds != null) {
       String id = KafkaHeaders.read(record.headers(), KafkaHeaders.CE_ID, null);
-      if (!seenIds.claim(id)) {
+      String source = KafkaHeaders.read(record.headers(), KafkaHeaders.CE_SOURCE, null);
+      if (!seenIds.claim(source, id)) {
         duplicatesDropped.increment();
         LOG.debug("Duplicate redelivery of '{}' (id {}) — dropped", record.topic(), id);
         return;
       }
     }
     for (Ready r : ready) {
-      final Object delivered0 = r.payload();
       try {
-        EventTrace.runWithTrace(trace, () -> r.sub().handler().accept(delivered0));
+        EventTrace.runWithTrace(trace, r.deliver());
         delivered.increment();
       } catch (RuntimeException ex) {
         // A handler failure is a consumer bug, not a record defect — the
         // record already decoded; neither retry nor DLQ would fix it.
         handlerFailures.increment();
         LOG.warn(
-            "Kafka handler failed for topic '{}' (prefix '{}')",
-            record.topic(),
-            r.sub().prefix(),
-            ex);
+            "Kafka handler failed for topic '{}' (prefix '{}')", record.topic(), r.prefix(), ex);
       }
     }
   }
@@ -298,6 +294,9 @@ public final class KafkaEvents implements AutoCloseable {
 
   /** Begin polling the configured topics (no-op when none are set). */
   public void start() {
+    if (config.topics().isEmpty()) {
+      return;
+    }
     if (subscriber == null) {
       subscriber =
           new KafkaSubscriber(
@@ -337,7 +336,14 @@ public final class KafkaEvents implements AutoCloseable {
       long handlerFailures,
       long duplicatesDropped) {}
 
-  private record Subscription(String prefix, Class<?> type, Consumer<Object> handler) {}
+  private record Subscription<T>(String prefix, Class<T> type, Consumer<T> handler) {
+    Ready decode(JsonCodec codec, String json) {
+      T payload = codec.fromJson(json, type);
+      return new Ready(prefix, () -> handler.accept(payload));
+    }
+  }
+
+  private record Ready(String prefix, Runnable deliver) {}
 
   /**
    * Bounded insertion-ordered set of recently seen dispatch ids — the opt-in redelivery suppressor
@@ -348,7 +354,12 @@ public final class KafkaEvents implements AutoCloseable {
    */
   private static final class SeenIds {
     private final int capacity;
-    private final LinkedHashSet<String> seen = new LinkedHashSet<>();
+
+    // CloudEvents IDs are unique within a source. Older records without a source
+    // retain the original ID-only window.
+    private record EventId(String source, String id) {}
+
+    private final LinkedHashSet<EventId> seen = new LinkedHashSet<>();
 
     SeenIds(int capacity) {
       this.capacity = capacity;
@@ -358,11 +369,11 @@ public final class KafkaEvents implements AutoCloseable {
      * @return true if {@code id} was new (now claimed); false if already present. A null or blank
      *     id carries no identity to correlate on and always delivers.
      */
-    synchronized boolean claim(String id) {
+    synchronized boolean claim(String source, String id) {
       if (id == null || id.isBlank()) {
         return true;
       }
-      if (!seen.add(id)) {
+      if (!seen.add(new EventId(source, id))) {
         return false;
       }
       if (seen.size() > capacity) {

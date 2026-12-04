@@ -10,9 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.jujin.freeway.cloud.discovery.ServiceEndpoint;
 import com.jujin.freeway.cloud.discovery.ServiceHealth;
 import com.jujin.freeway.cloud.discovery.ServiceInstance;
+import com.jujin.freeway.commons.json.JsonUtils;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +94,38 @@ class ConsulClientTest {
 
   private ConsulOptions options() {
     return ConsulOptions.defaults().withAgentPort(port);
+  }
+
+  @Test
+  void registerKeepsFractionalSecondsInTheTtl() {
+    ServiceInstance instance =
+        ServiceInstance.of("order", "i1", ServiceEndpoint.of("http", "10.0.0.5", 8080));
+    new ConsulClient(options().withTtl(Duration.ofMillis(10500))).register(instance);
+
+    String ttl = JsonUtils.parseObject(body.get()).getObject("Check").getString("TTL");
+    assertEquals("10.5s", ttl);
+  }
+
+  @Test
+  void bareAndBracketedIpv6AgentHostsHaveTheSameAuthority() {
+    for (String host : List.of("::1", "[::1]")) {
+      URI uri = URI.create(options().withAgentHost(host).baseUri());
+      assertEquals("[::1]", uri.getHost());
+      assertEquals(port, uri.getPort());
+    }
+  }
+
+  @Test
+  void discoversRegistrationsUsingTheNodeAddress() {
+    instancesBody =
+        """
+        [{"Node":{"Address":"10.0.0.1"},"Service":{"ID":"i1","Address":"","Port":8080}},
+         {"Node":{"Address":"10.0.0.2"},"Service":{"ID":"i2","Address":"10.0.0.3","Port":8080}}]
+        """;
+    List<ServiceInstance> found = new ConsulClient(options()).instances("order");
+    assertEquals(
+        List.of("10.0.0.1", "10.0.0.3"),
+        found.stream().map(instance -> instance.endpoint().host()).toList());
   }
 
   @Test

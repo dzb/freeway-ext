@@ -9,6 +9,7 @@ import com.jujin.freeway.cloud.discovery.ServiceHealth;
 import com.jujin.freeway.cloud.discovery.ServiceInstance;
 import com.jujin.freeway.commons.json.JsonCodecDefault;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,6 +50,17 @@ class H2LeaseStoreTest {
 
     assertFalse(store.renew("orders", "ghost"));
     assertFalse(store.unregister("orders", "ghost"));
+  }
+
+  @Test
+  void registrationKeepsTheProbeAgeForNewAndExistingLeases() {
+    Instant seen = Instant.parse("2020-01-02T03:04:05.123Z");
+    store.register(instance, new ServiceHealth(true, true, seen));
+    assertEquals(seen, store.leases().getFirst().health().lastSeen());
+    Instant later = seen.plusSeconds(1);
+    store.register(instance, new ServiceHealth(true, true, later));
+    assertEquals(later, store.leases().getFirst().health().lastSeen());
+    assertTrue(store.liveReadyInstances("orders", Duration.ofDays(1)).isEmpty());
   }
 
   @Test

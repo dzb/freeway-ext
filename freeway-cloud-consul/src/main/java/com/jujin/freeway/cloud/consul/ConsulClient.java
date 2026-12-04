@@ -7,6 +7,7 @@ import com.jujin.freeway.commons.json.JsonObject;
 import com.jujin.freeway.commons.json.JsonUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -83,7 +84,7 @@ final class ConsulClient {
             // Explicit, or Consul derives the check id as "service:{serviceID}"
             // and renew (which passes the service id) would miss it.
             .put("CheckID", consulId(instance))
-            .put("TTL", options.ttl().toSeconds() + "s")
+            .put("TTL", consulDuration(options.ttl()))
             // A TTL check starts critical, so a ready instance registers passing
             // and is discoverable immediately (without it: up to a full renew
             // interval of blackout on every restart). A warming one stays
@@ -174,6 +175,10 @@ final class ConsulClient {
         continue;
       }
       String address = service.getString("Address");
+      if (address == null || address.isBlank()) {
+        JsonObject node = entry.getObject("Node");
+        address = node == null ? null : node.getString("Address");
+      }
       Integer port = service.getInt("Port");
       if (address == null || address.isBlank() || port == null || port <= 0) {
         // One instance Consul holds without a routable address must not
@@ -186,6 +191,14 @@ final class ConsulClient {
       result.add(toInstance(serviceId, service, address, port));
     }
     return List.copyOf(result);
+  }
+
+  private static String consulDuration(Duration duration) {
+    return BigDecimal.valueOf(duration.getSeconds())
+            .add(BigDecimal.valueOf(duration.getNano(), 9))
+            .stripTrailingZeros()
+            .toPlainString()
+        + "s";
   }
 
   // ==================== mapping ====================

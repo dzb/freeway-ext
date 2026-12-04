@@ -104,6 +104,63 @@ class FleetServerModuleTest {
   }
 
   @Test
+  void registrationRejectsMismatchedServiceWithoutWritingALease() throws Exception {
+    MemLeaseStore store = new MemLeaseStore();
+    try (AppRuntime app =
+        FreewayApp.create(new HttpModule(), new FleetServerModule(store)).start()) {
+      HttpResponse<String> response =
+          http(
+              app,
+              HttpRequest.newBuilder(uri(app, FleetProtocol.register("other")))
+                  .POST(HttpRequest.BodyPublishers.ofString(INSTANCE)));
+      assertEquals(400, response.statusCode());
+      assertEquals(0, store.instanceCount());
+    }
+  }
+
+  @Test
+  void aReadinessChangeRequiresAValueForAnExistingLease() throws Exception {
+    MemLeaseStore store = new MemLeaseStore();
+    try (AppRuntime app =
+        FreewayApp.create(new HttpModule(), new FleetServerModule(store)).start()) {
+      http(
+          app,
+          HttpRequest.newBuilder(uri(app, FleetProtocol.register("svc")))
+              .POST(HttpRequest.BodyPublishers.ofString(INSTANCE)));
+      HttpResponse<String> response =
+          http(
+              app,
+              HttpRequest.newBuilder(uri(app, FleetProtocol.ready("svc", "i1")))
+                  .POST(HttpRequest.BodyPublishers.noBody()));
+      assertEquals(400, response.statusCode());
+      assertTrue(store.leases().getFirst().health().ready());
+    }
+  }
+
+  @Test
+  void trailingSlashSelectsTheSameFleetOperation() throws Exception {
+    try (AppRuntime app =
+        FreewayApp.create(new HttpModule(), new FleetServerModule(new MemLeaseStore())).start()) {
+      http(
+          app,
+          HttpRequest.newBuilder(uri(app, FleetProtocol.register("svc")))
+              .POST(HttpRequest.BodyPublishers.ofString(INSTANCE)));
+      for (String path :
+          List.of(FleetProtocol.renew("svc", "i1"), FleetProtocol.ready("svc", "i1"))) {
+        HttpResponse<String> response =
+            http(
+                app,
+                HttpRequest.newBuilder(uri(app, path + "/?ready=false"))
+                    .POST(HttpRequest.BodyPublishers.noBody()));
+        assertEquals(200, response.statusCode(), path);
+      }
+      HttpResponse<String> overview =
+          http(app, HttpRequest.newBuilder(uri(app, FleetProtocol.ADMIN_OVERVIEW + "/")).GET());
+      assertTrue(overview.body().contains("\"leaseTtl\""), overview.body());
+    }
+  }
+
+  @Test
   void dashboardAndAdminSurfaceReadTheLeaseStore() throws Exception {
     try (AppRuntime app =
         FreewayApp.create(new HttpModule(), new FleetServerModule(new MemLeaseStore())).start()) {

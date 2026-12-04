@@ -71,7 +71,9 @@ final class FleetDashboardHandler implements RouteHandler {
           }
 
           function endpoint(value) {
-            return value.scheme + '://' + value.host + ':' + value.port + (value.basePath || '');
+            const host = value.host.includes(':') && !value.host.startsWith('[')
+              ? '[' + value.host + ']' : value.host;
+            return value.scheme + '://' + host + ':' + value.port + (value.basePath || '');
           }
 
           function status(value) {

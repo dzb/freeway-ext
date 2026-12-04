@@ -10,6 +10,7 @@ import com.jujin.freeway.fleet.FleetCodec;
 import com.jujin.freeway.fleet.FleetProtocol;
 import com.jujin.freeway.http.HttpExchange;
 import com.jujin.freeway.http.HttpStatus;
+import com.jujin.freeway.http.route.PathPattern;
 import com.jujin.freeway.http.route.RouteHandler;
 import com.jujin.freeway.ioc.symbol.SymbolSource;
 import java.io.IOException;
@@ -107,15 +108,16 @@ final class FleetApi implements RouteHandler {
         metrics.counter("fleet.server.unregister.requests").increment();
         unregister(ctx, serviceId, instanceId);
       } else if ("POST".equalsIgnoreCase(method)) {
-        if (ctx.path().endsWith("/renew")) {
+        String path = PathPattern.normalize(ctx.path());
+        if (path.endsWith("/renew")) {
           metrics.counter("fleet.server.renew.requests").increment();
           renew(ctx, serviceId, instanceId);
-        } else if (ctx.path().endsWith("/ready")) {
+        } else if (path.endsWith("/ready")) {
           metrics.counter("fleet.server.ready.requests").increment();
           ready(ctx, serviceId, instanceId);
         } else {
           metrics.counter("fleet.server.register.requests").increment();
-          register(ctx);
+          register(ctx, serviceId);
         }
       } else {
         ctx.sendText(HttpStatus.METHOD_NOT_ALLOWED, "");
@@ -136,11 +138,14 @@ final class FleetApi implements RouteHandler {
     ctx.sendJson(HttpStatus.OK, store.liveReadyInstances(serviceId, options.leaseTtl()));
   }
 
-  private void register(HttpExchange ctx) throws IOException {
+  private void register(HttpExchange ctx, String serviceId) throws IOException {
     String json = ctx.bodyText();
     ServiceInstance instance = codec.fromJson(json, ServiceInstance.class);
     if (instance == null) {
       throw new IllegalArgumentException("service instance body is required");
+    }
+    if (!instance.serviceId().equals(serviceId)) {
+      throw new IllegalArgumentException("serviceId must match the registration path");
     }
     // A client that already knows it is warming registers as such in one
     // write (`?ready=false`), instead of registering as ready and being
@@ -172,10 +177,11 @@ final class FleetApi implements RouteHandler {
    */
   private void ready(HttpExchange ctx, String serviceId, String instanceId) throws IOException {
     Boolean ready = requestedReadiness(ctx);
-    boolean applied = ready != null && store.markReady(serviceId, instanceId, ready);
-    ctx.sendJson(
-        applied ? HttpStatus.OK : HttpStatus.NOT_FOUND,
-        Map.of("ready", Boolean.TRUE.equals(ready)));
+    if (ready == null) {
+      throw new IllegalArgumentException("ready must be specified");
+    }
+    boolean applied = store.markReady(serviceId, instanceId, ready);
+    ctx.sendJson(applied ? HttpStatus.OK : HttpStatus.NOT_FOUND, Map.of("ready", ready));
   }
 
   private void unregister(HttpExchange ctx, String serviceId, String instanceId)

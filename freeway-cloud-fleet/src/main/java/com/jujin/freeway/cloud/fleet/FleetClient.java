@@ -21,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,11 +56,10 @@ final class FleetClient implements AutoCloseable {
   private final Metrics metrics;
   private final ExecutorService fanout;
 
-  /**
-   * Readiness this client last published; carried on every heartbeat so a restarted node learns it
-   * without a second call.
-   */
-  private volatile boolean ready = true;
+  private record Member(String serviceId, String instanceId) {}
+
+  /** Members whose most recent readiness must be carried as false on their own heartbeats. */
+  private final Set<Member> warming = ConcurrentHashMap.newKeySet();
 
   FleetClient(FleetNodes nodes) {
     this(nodes, NoopMetrics.INSTANCE);
@@ -84,7 +85,7 @@ final class FleetClient implements AutoCloseable {
   public void register(ServiceInstance instance, ServiceHealth health) {
     Objects.requireNonNull(instance, "instance");
     Objects.requireNonNull(health, "health");
-    this.ready = health.ready();
+    rememberReadiness(instance, health.ready());
     List<NodeResult> results =
         fanOutOrThrow(
             "register",
@@ -124,7 +125,7 @@ final class FleetClient implements AutoCloseable {
    */
   public void markReady(ServiceInstance instance, boolean ready) {
     Objects.requireNonNull(instance, "instance");
-    this.ready = ready;
+    rememberReadiness(instance, ready);
     List<NodeResult> results =
         fanOutOrThrow(
             "ready",
@@ -144,9 +145,19 @@ final class FleetClient implements AutoCloseable {
     }
   }
 
+  private void rememberReadiness(ServiceInstance instance, boolean ready) {
+    Member member = new Member(instance.serviceId(), instance.instanceId());
+    if (ready) {
+      warming.remove(member);
+    } else {
+      warming.add(member);
+    }
+  }
+
   public boolean renew(String serviceId, String instanceId) {
     Objects.requireNonNull(serviceId, "serviceId");
     Objects.requireNonNull(instanceId, "instanceId");
+    boolean ready = !warming.contains(new Member(serviceId, instanceId));
     List<NodeResult> results =
         fanOutOrThrow(
             "renew",
@@ -179,12 +190,16 @@ final class FleetClient implements AutoCloseable {
         LOG.warn("Registry node {} answered {} to a heartbeat", result.node(), status);
       }
     }
-    return aliveSomewhere && !lostSomewhere;
+    if (!aliveSomewhere && !lostSomewhere) {
+      throw new IllegalStateException("no registry node could confirm the lease for " + instanceId);
+    }
+    return !lostSomewhere;
   }
 
   /** Removes the instance from every node; one unreachable node must not hold shutdown. */
   public void unregister(ServiceInstance instance) {
     Objects.requireNonNull(instance, "instance");
+    warming.remove(new Member(instance.serviceId(), instance.instanceId()));
     List<NodeResult> results;
     try {
       results =

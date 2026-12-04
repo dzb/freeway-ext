@@ -338,7 +338,12 @@ public final class KafkaEvents implements AutoCloseable {
 
   private record Subscription<T>(String prefix, Class<T> type, Consumer<T> handler) {
     Ready decode(JsonCodec codec, String json) {
-      T payload = codec.fromJson(json, type);
+      // A general-purpose coercer may turn a JSON object into a string. On a
+      // mixed topic that would deliver the same object to the String handler.
+      T payload =
+          type == String.class
+              ? type.cast(codec.fromJson(json, Object.class))
+              : codec.fromJson(json, type);
       return new Ready(prefix, () -> handler.accept(payload));
     }
   }

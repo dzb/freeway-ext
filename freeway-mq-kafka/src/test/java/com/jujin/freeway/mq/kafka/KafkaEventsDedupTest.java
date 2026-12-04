@@ -60,6 +60,20 @@ class KafkaEventsDedupTest {
   }
 
   @Test
+  void objectAndTextOnTheSameTopicReachOnlyTheirMatchingHandlers() {
+    try (var plane = planeWithWindow(0)) {
+      List<String> text = new ArrayList<>();
+      List<PlainTestEvent> typed = new ArrayList<>();
+      plane.subscribe("orders", String.class, text::add);
+      plane.subscribe("orders", PlainTestEvent.class, typed::add);
+      plane.handle(record("1", "{\"value\":\"typed\"}"));
+      plane.handle(record("2", "\"text\""));
+      assertEquals(List.of("text"), text);
+      assertEquals(List.of(new PlainTestEvent("typed")), typed);
+    }
+  }
+
+  @Test
   void independentCloudEventSourcesCanUseTheSameId() {
     try (var plane = planeWithWindow(16)) {
       List<String> received = new ArrayList<>();

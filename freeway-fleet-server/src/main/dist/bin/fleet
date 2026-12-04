@@ -17,6 +17,8 @@ if [ ! -f "$JAR" ]; then
   exit 1
 fi
 
+# JAVA_OPTS is a whitespace-separated argument list. Keep wildcard JVM values literal.
+set -f
 exec "$JAVA_BIN" $JAVA_OPTS \
   -Dstdout.encoding=UTF-8 \
   -Dstderr.encoding=UTF-8 \

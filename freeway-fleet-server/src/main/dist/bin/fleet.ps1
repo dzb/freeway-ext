@@ -11,3 +11,4 @@ if (-not (Test-Path $Jar)) {
   Write-Error "Fleet Server jar not found at $Jar"
 }
 & $Java @JavaOpts "-Dstdout.encoding=UTF-8" "-Dstderr.encoding=UTF-8" "-Dfreeway.http.server.host=$HostName" "-Dfreeway.http.server.port=$Port" -jar $Jar @args
+exit $LASTEXITCODE

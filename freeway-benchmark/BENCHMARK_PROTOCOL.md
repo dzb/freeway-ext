@@ -122,7 +122,9 @@ instead of pretending one knob fits all.
 
 Hygiene for official runs: `clean` build first (a stale `target/` has hidden ABI
 breaks before), `repro.sh` for the full matrix (`--dry-run` prints every command),
-results JSON (`-rf json`) beside the report under `docs/`.
+each invocation keeps its JMH JSON and HTTP/WebSocket Markdown reports together in a fresh
+`docs/benchmarks/run-*/` directory. CPU pinning uses up to 16 CPUs from the current
+affinity mask. With fewer than two CPUs or without `taskset`, record that the run was unpinned.
 
 Explicitly out of scope (decided, not overlooked): a Dockerfile — no daemon here to
 verify one, and the environment lock above is the portable substitute.

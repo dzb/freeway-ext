@@ -28,8 +28,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.MockConsumer;
 import org.apache.kafka.clients.consumer.OffsetResetStrategy;
@@ -106,6 +109,43 @@ class KafkaSubscriberTest {
       record.headers().add(originHeader, origin.getBytes(StandardCharsets.UTF_8));
     }
     return record;
+  }
+
+  @Test
+  void shutdownInterruptWakesTheHandlerButDoesNotInterruptConsumerClose() throws Exception {
+    var interruptedOnClose = new AtomicBoolean();
+    var consumer =
+        new MockConsumer<String, byte[]>(OffsetResetStrategy.EARLIEST) {
+          @Override
+          public void close(CloseOptions options) {
+            interruptedOnClose.set(Thread.currentThread().isInterrupted());
+            super.close(options);
+          }
+        };
+    var config = config("", "orders", "skip", "", 1, true);
+    var entered = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var plane = plane(config);
+    plane.subscribe(
+        "orders",
+        String.class,
+        text -> {
+          entered.countDown();
+          try {
+            release.await(10, TimeUnit.SECONDS);
+          } catch (InterruptedException stop) {
+            Thread.currentThread().interrupt();
+          }
+        });
+    try (var subscriber = poller(config, plane, consumer)) {
+      rebalance(subscriber, consumer, new TopicPartition("orders", 0));
+      consumer.addRecord(record("orders", 0L, "key", "\"text\"", null, null));
+      assertTrue(entered.await(5, TimeUnit.SECONDS));
+    } finally {
+      release.countDown();
+    }
+    assertTrue(consumer.closed());
+    assertFalse(interruptedOnClose.get(), "Kafka group leave must be allowed to complete");
   }
 
   @Test

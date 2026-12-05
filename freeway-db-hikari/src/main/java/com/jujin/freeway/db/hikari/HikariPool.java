@@ -28,10 +28,8 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.Objects;
-import java.util.Set;
-import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,15 +67,6 @@ public final class HikariPool implements Pool {
   private static final Logger LOG = LoggerFactory.getLogger(HikariPool.class);
 
   private final HikariDataSource ds;
-
-  /**
-   * Handles already destroyed by {@link #invalidate(PooledConnection)}. HikariCP's proxy must not
-   * be closed after its pool entry was evicted (the entry's connection is gone and the reset path
-   * throws), so {@link #release(PooledConnection)} has to recognize the handle and become a no-op.
-   * Weak keys: an entry disappears once the caller drops the handle.
-   */
-  private final Set<PooledConnection> invalidated =
-      Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
   private final AtomicLong borrowCount = new AtomicLong();
   private final AtomicLong borrowWaitNanos = new AtomicLong();
@@ -139,7 +128,7 @@ public final class HikariPool implements Pool {
       Connection conn = ds.getConnection();
       borrowCount.incrementAndGet();
       borrowWaitNanos.addAndGet(System.nanoTime() - waitStart);
-      return new HkConn(conn);
+      return new HkConn(this, conn, new AtomicBoolean());
     } catch (SQLException e) {
       throw new SqlException("Failed to borrow connection", e);
     }
@@ -147,20 +136,8 @@ public final class HikariPool implements Pool {
 
   @Override
   public void release(PooledConnection conn) {
-    Objects.requireNonNull(conn, "conn");
-    if (!(conn instanceof HkConn hk)) {
-      // Releasing a foreign connection here would close a physical
-      // connection owned by another pool out from under it — fail loudly
-      // instead. Mirrors PoolDefault's foreign-release guard.
-      throw new SqlException(
-          "Foreign PooledConnection rejected: "
-              + conn.getClass().getName()
-              + " does not belong to this HikariPool — release connections only to the pool that borrowed them");
-    }
-    if (invalidated.contains(hk)) {
-      // Already destroyed by invalidate(): HikariCP's evicted pool entry has
-      // no connection left, so closing the proxy would throw from its reset
-      // path. Cleanup that invalidates and then releases must be a no-op.
+    HkConn hk = owned(conn);
+    if (!hk.returned().compareAndSet(false, true)) {
       return;
     }
     try {
@@ -178,18 +155,8 @@ public final class HikariPool implements Pool {
 
   @Override
   public void invalidate(PooledConnection conn) {
-    Objects.requireNonNull(conn, "conn");
-    if (!(conn instanceof HkConn hk)) {
-      throw new SqlException(
-          "Foreign PooledConnection rejected: "
-              + conn.getClass().getName()
-              + " does not belong to this HikariPool — invalidate connections only to the pool that borrowed them");
-    }
-    // Mark before evicting: a cleanup path that releases afterwards must see
-    // the handle as destroyed.
-    invalidated.add(hk);
-    if (ds.isClosed()) {
-      // Pool already shut down: HikariCP closed the physical connection.
+    HkConn hk = owned(conn);
+    if (!hk.returned().compareAndSet(false, true) || ds.isClosed()) {
       return;
     }
     // evictConnection destroys the physical connection; the proxy's close()
@@ -231,5 +198,16 @@ public final class HikariPool implements Pool {
     return ds.getLeakDetectionThreshold();
   }
 
-  private record HkConn(Connection connection) implements PooledConnection {}
+  private HkConn owned(PooledConnection conn) {
+    Objects.requireNonNull(conn, "conn");
+    if (!(conn instanceof HkConn hk) || hk.owner() != this) {
+      throw new SqlException(
+          "Foreign PooledConnection rejected: the handle was not borrowed from this HikariPool");
+    }
+    return hk;
+  }
+
+  /** A lease can be recycled or evicted once, even if two cleanup paths race. */
+  private record HkConn(HikariPool owner, Connection connection, AtomicBoolean returned)
+      implements PooledConnection {}
 }

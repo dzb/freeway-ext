@@ -11,8 +11,17 @@ Central credentials.
    mvn -B clean verify
    ```
 
-   This runs tests, generates `sources`/`javadoc` jars, and GPG-signs every
-   artifact (requires a configured signing key in `~/.m2/settings.xml`).
+   This runs tests for the 11 reactor modules, generates `sources`/`javadoc`
+   jars, and GPG-signs every artifact (requires a configured signing key in
+   `~/.m2/settings.xml`). The two standalone consumers are not in the reactor;
+   after installing the reactor, validate them separately when they are part
+   of the release:
+
+   ```bash
+   mvn -B -DskipTests install
+   mvn -f benchmark/pom.xml verify
+   mvn -f demo/registry-server/pom.xml verify
+   ```
 
 2. **Changelog** — move the `Unreleased` section into a dated `## <version>`
    section and summarize the changes.

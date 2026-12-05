@@ -18,6 +18,17 @@ documentation lives in the core repository: [`freeway/docs`](https://github.com/
 | Release and publishing steps | [`release.md`](release.md) |
 | Release notes | [`releases/`](releases/) |
 
+## Module groups
+
+The repository has three groups, matching [`AGENTS.md`](../AGENTS.md#module-map)
+and the [module tables in the root README](../README.md#modules):
+
+| Group | Members |
+|---|---|
+| Published adapters | `freeway-http-jetty`, `freeway-http-undertow`, `freeway-mq-kafka`, `freeway-fleet-protocol`, `freeway-cloud-fleet`, `freeway-fleet-server`, `freeway-cloud-consul`, `freeway-cloud-k8s`, `freeway-db-hikari` |
+| Test infrastructure | `freeway-http-adapter-testkit` (published test-support API), `freeway-logging-testkit` (test-only, not published) |
+| Standalone consumers | `benchmark/` (JMH suite and `bench` CLI), `demo/registry-server/`; neither is in the Maven reactor or the Jeno build, and neither is published |
+
 ## Conventions
 
 - Documentation directories use plural category names (`audits/`, `benchmarks/`,

@@ -22,8 +22,9 @@ The scripts default to `FLEET_HOST=0.0.0.0`, `FLEET_PORT=19090` and use the
 embedded H2 file in the current working directory. Set `FLEET_HOST` or
 `FLEET_PORT` to override them. `freeway-fleet-server` is an application
 artifact, not a library for business applications; applications depend on
-`freeway-cloud-fleet` (the client). `demo/registry-server` remains a
-development-only demo and is not published.
+`freeway-cloud-fleet` (the client). `demo/registry-server` is a standalone
+development-only demo: not in the Maven reactor, not in the Jeno build, and not
+published.
 
 The dashboard opens at:
 

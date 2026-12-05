@@ -78,14 +78,19 @@ the signing key and Central credentials stay on the machine that runs it.
 | `freeway-cloud-consul` | Consul service-discovery adapter (`ServiceRegistry` + `ServiceDiscovery`, bound primary) | core ioc + cloud + commons; **no third-party client** (JDK `HttpClient`) |
 | `freeway-cloud-k8s` | Read-only Kubernetes EndpointSlice discovery adapter (`ServiceDiscovery`, bound primary; no `ServiceRegistry`) | core ioc + cloud + commons; Fabric8 Kubernetes client |
 | `freeway-db-hikari` | HikariCP pool adapter (`Pool`) | core ioc + db; HikariCP |
-| `freeway-benchmark` | JMH comparison suite and the `bench` CLI (not published) | core http + boot + db; both engine adapters; JMH, robaho-httpserver, sqlite-jdbc |
 | `freeway-logging-testkit` | Cross-JVM logging-backend integration tests (not published): Logback takeover, `auto`, the default staying Freeway's JUL provider, and JUL staying untouched in external mode | core commons; logback-classic at test scope |
 
 HTTP/DB adapter modules are leaf nodes: each depends on core plus its own third-party
 library. `freeway-cloud-consul` has no third-party client (the agent is reached with the
 JDK `HttpClient`). Fleet is a first-party client/server pair (`server -> protocol`, with
-the client only in server tests), and `freeway-benchmark` intentionally depends on both
-engines; both are distinct from the leaf-adapter rule.
+the client only in server tests).
+
+### Consumers
+
+`demo/benchmark` (JMH comparison suite and `bench` CLI) and
+`demo/registry-server` are consumers, not part of the extension module set. They
+remain Maven reactor modules for CI and local runs; the benchmark is not in the
+Jeno build and is not published.
 
 ## Naming
 

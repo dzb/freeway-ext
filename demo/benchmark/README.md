@@ -18,30 +18,30 @@ Results are persisted to SQLite (`bench.db`) so you can compare runs later.
 
 ```bash
 # Build benchmark module
-mvn -f freeway-benchmark/pom.xml -am -DskipTests process-classes
+mvn -f demo/benchmark/pom.xml -am -DskipTests process-classes
 
 # Single run
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=com.jujin.freeway.bench.BenchApp \
   -Dexec.args='run --engine=freeway --scenario=ping --concurrency=32 --requests=5000 --warmup=500 --runs=3'
 
 # WebSocket echo benchmark
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=com.jujin.freeway.bench.BenchApp \
   -Dexec.args='run --engine=freeway --scenario=ws_echo --concurrency=16 --requests=1000 --warmup=200 --runs=3 --mode=ws'
 
 # Matrix sweep: compare engines
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=com.jujin.freeway.bench.BenchApp \
   -Dexec.args='suite --engines=freeway,undertow-native --scenarios=ping,json --concurrency=8,16 --requests=2000 --runs=3 --output=report.md'
 
 # View history
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=com.jujin.freeway.bench.BenchApp \
   -Dexec.args='list --limit=10'
 
 # Compare two runs (auto-detects baseline, flags regressions >3%)
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=com.jujin.freeway.bench.BenchApp \
   -Dexec.args='compare --from=1 --to=3'
 ```
@@ -69,7 +69,7 @@ so every measured round runs against a JIT-warm server. Use this when you need
 process-level isolation for final performance claims.
 
 ```bash
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=com.jujin.freeway.bench.run.BenchFork \
   -Dbench.engine=freeway -Dbench.mode=keepalive \
   -Dbench.requests=20000 -Dbench.concurrency=32 -Dbench.warmup=2000 -Dbench.runs=3
@@ -78,10 +78,10 @@ mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
 Run with `java -cp` for fully isolated classpath (avoids `exec:java` classpath issues):
 
 ```bash
-mvn -f freeway-benchmark/pom.xml -am process-classes -DskipTests
+mvn -f demo/benchmark/pom.xml -am process-classes -DskipTests
 java --add-opens=java.base/java.lang=ALL-UNNAMED \
      --enable-native-access=ALL-UNNAMED \
-     -cp "$(cat freeway-benchmark/target/benchmark.classpath);freeway-benchmark/target/classes" \
+     -cp "$(cat demo/benchmark/target/benchmark.classpath);demo/benchmark/target/classes" \
      -Dbench.engine=freeway -Dbench.requests=20000 -Dbench.concurrency=32 \
      -Dbench.warmup=2000 -Dbench.runs=3 \
      com.jujin.freeway.bench.run.BenchFork
@@ -108,7 +108,7 @@ defaults from [BENCHMARK_PROTOCOL.md](BENCHMARK_PROTOCOL.md) §3 as annotations 
 warmup, 5×1s measurement, `thrpt`), so a plain invocation is already protocol-conformant:
 
 ```bash
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=org.openjdk.jmh.Main \
   -Dexec.args='com.jujin.freeway.bench.jmh.RouteIndexBenchmark'
 ```
@@ -117,7 +117,7 @@ To persist microbenchmark scores in the same tables as the HTTP runs (`list`, `h
 `compare` then see them), use the CLI command instead of the JMH launcher:
 
 ```bash
-mvn -f freeway-benchmark/pom.xml -am -DskipTests exec:java \
+mvn -f demo/benchmark/pom.xml -am -DskipTests exec:java \
   -Dexec.mainClass=com.jujin.freeway.bench.BenchApp \
   -Dexec.args='jmh --include=com.jujin.freeway.bench.jmh.RouteIndexBenchmark'
 ```
@@ -154,7 +154,7 @@ are for local validation and release gating, not for final performance claims.
 
 Forked JMH runs (`-f > 0`, the default) re-launch the JVM from the benchmark
 classpath, so the module writes `target/benchmark.classpath` during
-`process-classes`; run `mvn -f freeway-benchmark/pom.xml -am process-classes`
+`process-classes`; run `mvn -f demo/benchmark/pom.xml -am process-classes`
 first if the forks fail to start.
 
 ## ServerHarness API

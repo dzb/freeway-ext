@@ -37,18 +37,25 @@ runtime, broker, registry or database pool.
     <tr><td nowrap>freeway-cloud-consul</td><td>Service discovery and membership backed by Consul (non-Kubernetes deployments)</td><td>none — JDK HttpClient only</td></tr>
     <tr><td nowrap>freeway-cloud-k8s</td><td>Read-only Kubernetes EndpointSlice discovery adapter</td><td><a href="https://github.com/fabric8io/kubernetes-client">Fabric8 Kubernetes Client</a> 8.0.0</td></tr>
     <tr><td nowrap>freeway-db-hikari</td><td>Connection pooling tuned for high-concurrency OLTP</td><td><a href="https://github.com/brettwooldridge/HikariCP">HikariCP</a> 7.1.0</td></tr>
-    <tr><td nowrap>freeway-benchmark</td><td>JMH comparison suite and the bench CLI (not published)</td><td><a href="https://github.com/openjdk/jmh">JMH</a> 1.37; <a href="https://github.com/robaho/httpserver">robaho</a> 1.0.29 (runtime)</td></tr>
     <tr><td nowrap>freeway-http-adapter-testkit</td><td>Shared fixtures and contracts every engine must pass (test scope only)</td><td>JUnit 6.1.3</td></tr>
     <tr><td nowrap>freeway-logging-testkit</td><td>Cross-JVM proof of Logback takeover, JUL isolation and default exclusion (test scope only, not published)</td><td><a href="https://logback.qos.ch">Logback</a> 1.6.8</td></tr>
   </tbody>
 </table>
 
 HTTP/DB adapters are leaf nodes. Fleet is a first-party client/server pair
-(`server -> protocol`, with the client in server tests only); `freeway-benchmark`
-intentionally depends on both engines and is excluded from deployment. Its
-robaho dependency is runtime-only: it supplies the `robaho-native` comparison
-engine through the JDK `HttpServer` SPI and is absent from the benchmark compile
-classpath.
+(`server -> protocol`, with the client in server tests only).
+
+The benchmark suite and the registry demo are **consumers**, not part of the
+extension module set. They stay in the Maven reactor for CI and local runs:
+
+| Directory | Purpose |
+|---|---|
+| `demo/benchmark` | JMH comparison suite and the `bench` CLI; depends on both engine adapters, not published |
+| `demo/registry-server` | Standalone Fleet registry demo, not published |
+
+`demo/benchmark`'s robaho dependency is runtime-only: it supplies the
+`robaho-native` comparison engine through the JDK `HttpServer` SPI and is absent
+from the benchmark compile classpath.
 
 ### HTTP Adapters
 
@@ -142,7 +149,7 @@ enabled.
 
 Both adapters register their engine as `HttpEngine.primary()`. This only matters
 when both artifacts end up on the same classpath, for example in
-`freeway-benchmark`. In that case, disable auto-discovery
+`demo/benchmark`. In that case, disable auto-discovery
 (`FreewayApp.create(...).autoDiscovery(false)`) and install the desired module
 explicitly, or resolve the engine by id.
 

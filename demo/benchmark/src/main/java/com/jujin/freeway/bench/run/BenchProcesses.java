@@ -60,7 +60,7 @@ final class BenchProcesses {
     String override = System.getProperty("bench.classpath");
     if (override != null && !override.isBlank()) return override;
     for (String p :
-        List.of("freeway-benchmark/target/benchmark.classpath", "target/benchmark.classpath")) {
+        List.of("demo/benchmark/target/benchmark.classpath", "target/benchmark.classpath")) {
       Path f = Path.of(p);
       if (Files.isRegularFile(f)) {
         try {

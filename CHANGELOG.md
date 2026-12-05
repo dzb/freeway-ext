@@ -23,6 +23,10 @@
 
 ### Changed
 
+- **Benchmark moved to the consumer tree**: `freeway-benchmark` is now
+  `demo/benchmark`, alongside `demo/registry-server`. It remains a Maven reactor
+  module but is not part of the extension composition, the Jeno build or the
+  published artifacts; the artifactId is unchanged.
 - **Dependency updates**: slf4j-api 2.0.20 (#23, `1341be5`), Kafka Clients
   4.4.0 (#25, `839ae25`), SQLite JDBC 3.54.1.0 (#30, `c21c708`), Spotless
   3.12.0 (#32, `fbbb22d`), Maven Surefire 3.6.1 (#33, `f1cf95a`), Undertow

@@ -15,10 +15,23 @@ repository — [AGENTS.md](https://github.com/dzb/freeway/blob/main/AGENTS.md) a
 
 ## Build
 
-Requires JDK 25+. Adapters compile against the **installed** core snapshot pinned by
-`<freeway.version>`, so install core before building here, and reinstall it after every
-core change — a stale snapshot hides ABI changes and surfaces them later as a
-`NoSuchMethodError`:
+Requires JDK 25+ and **Jeno 0.3.9+**. Jeno is the primary build; the Maven
+reactor remains the compatibility and release build. Core must be built first:
+
+```bash
+cd ../freeway && ./build.sh                 # core: 7 Jeno modules into core/vendor
+cd ../freeway-ext && ./build.sh             # adapters: 12 Jeno modules
+```
+
+`build.sh` copies core's `vendor/` into this repository's `vendor/` (a
+descriptor cannot reference a path in a different local Jeno repository), then
+locks, builds, tests and publishes each adapter in dependency order. `vendor/`
+and `build-logs/` are local artifacts, never committed.
+
+The Maven loop compiles against the **installed** core snapshot pinned by
+`<freeway.version>`, so install core before building here, and reinstall it
+after every core change — a stale snapshot hides ABI changes and surfaces them
+later as a `NoSuchMethodError`:
 
 ```bash
 cd ../freeway && mvn -DskipTests install     # core first

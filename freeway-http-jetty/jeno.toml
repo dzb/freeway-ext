@@ -1,0 +1,37 @@
+[project]
+name = "freeway-http-jetty"
+version = "2.0.3"
+# migrated from Maven groupId com.jujin8.freeway
+
+[java]
+version = 25
+
+[repos.cascade]
+type = "jeno"
+url = "../vendor"
+
+[limits]
+max-depth = 8
+
+[deps]
+    "freeway-ioc" = "cascade:2.0.3"
+    "freeway-http" = "cascade:2.0.3"
+    "freeway-commons" = "cascade:2.0.3"
+    "org.eclipse.jetty:jetty-util" = "12.1.14"
+    "org.eclipse.jetty:jetty-io" = "12.1.14"
+    "org.eclipse.jetty:jetty-http" = "12.1.14"
+    "org.eclipse.jetty.websocket:jetty-websocket-jetty-api" = "12.1.14"
+    "org.eclipse.jetty:jetty-server" = "12.1.14"
+    "org.eclipse.jetty.websocket:jetty-websocket-jetty-server" = "12.1.14"
+    "org.eclipse.jetty.http2:jetty-http2-server" = "12.1.14"
+    "org.eclipse.jetty:jetty-alpn-server" = "12.1.14"
+    "org.eclipse.jetty:jetty-alpn-java-server" = "12.1.14"
+    "org.slf4j:slf4j-api" = "2.0.20"
+
+[deps-dev]
+    "freeway-boot" = "cascade:2.0.3"
+    "freeway-cloud" = "cascade:2.0.3"
+    "freeway-http-adapter-testkit" = "cascade:2.0.3"
+
+[overrides]
+"org.slf4j:slf4j-api" = "2.0.20"

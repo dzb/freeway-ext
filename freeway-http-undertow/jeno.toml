@@ -1,0 +1,31 @@
+[project]
+name = "freeway-http-undertow"
+version = "2.0.3"
+# migrated from Maven groupId com.jujin8.freeway
+
+[java]
+version = 25
+
+[repos.cascade]
+type = "jeno"
+url = "../vendor"
+
+[limits]
+max-depth = 8
+
+[deps]
+    "freeway-ioc" = "cascade:2.0.3"
+    "freeway-http" = "cascade:2.0.3"
+    "freeway-commons" = "cascade:2.0.3"
+    "io.undertow:undertow-core" = "2.4.4.Final"
+    "org.jboss.xnio:xnio-api" = "3.8.16.Final"
+    "org.slf4j:slf4j-api" = "2.0.20"
+
+[deps-dev]
+    "freeway-boot" = "cascade:2.0.3"
+    "freeway-cloud" = "cascade:2.0.3"
+    "freeway-http-adapter-testkit" = "cascade:2.0.3"
+
+[overrides]
+"org.slf4j:slf4j-api" = "2.0.20"
+"org.jboss.threads:jboss-threads" = "3.9.2"

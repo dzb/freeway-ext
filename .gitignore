@@ -2,6 +2,11 @@
 target/
 dependency-reduced-pom.xml
 
+# Jeno build output (local package repository and logs)
+vendor/
+build-logs/
+jeno.ws.toml
+
 # IDE
 .idea/
 .openidea/

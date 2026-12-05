@@ -1,0 +1,20 @@
+[project]
+name = "freeway-logging-testkit"
+version = "2.0.3"
+# migrated from Maven groupId com.jujin8.freeway
+
+[java]
+version = 25
+
+[repos.cascade]
+type = "jeno"
+url = "../vendor"
+
+[limits]
+max-depth = 8
+
+[deps]
+    "freeway-commons" = "cascade:2.0.3"
+
+[deps-dev]
+    "ch.qos.logback:logback-classic" = "1.6.8"

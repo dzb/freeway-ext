@@ -235,7 +235,17 @@ artifact has been deployed, so a `2.0.x` coordinate does not resolve yet.
 
 ### Build
 
-Requires JDK 25+. Build Freeway core first, then this repository:
+Requires JDK 25+ and Jeno 0.3.9. Build Freeway core first, then this repository:
+
+```bash
+# From a Freeway core checkout (Jeno)
+cd ../freeway && ./build.sh
+
+# From this checkout (Jeno, 12 modules)
+./build.sh
+```
+
+The Maven reactor remains the compatibility and release build:
 
 ```bash
 # From a Freeway core checkout
@@ -251,7 +261,7 @@ mvn -pl freeway-http-undertow -am test
 mvn spotless:check
 ```
 
-CI runs `mvn -B -ntp verify -Dgpg.skip=true`.
+CI runs both the Jeno cascade and `mvn -B -ntp verify -Dgpg.skip=true`.
 
 ### Documentation
 

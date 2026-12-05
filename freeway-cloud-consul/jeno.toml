@@ -1,0 +1,27 @@
+[project]
+name = "freeway-cloud-consul"
+version = "2.0.3"
+# migrated from Maven groupId com.jujin8.freeway
+
+[java]
+version = 25
+
+[repos.cascade]
+type = "jeno"
+url = "../vendor"
+
+[limits]
+max-depth = 8
+
+[deps]
+    "org.slf4j:slf4j-api" = "2.0.20"
+    "freeway-ioc" = "cascade:2.0.3"
+    "freeway-cloud" = "cascade:2.0.3"
+    "freeway-commons" = "cascade:2.0.3"
+
+[deps-dev]
+    "freeway-boot" = "cascade:2.0.3"
+    "freeway-http" = "cascade:2.0.3"
+
+[overrides]
+"org.slf4j:slf4j-api" = "2.0.20"

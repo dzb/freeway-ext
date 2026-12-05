@@ -22,7 +22,7 @@ logs/
 
 # Benchmark CLI database (created in the working directory)
 bench.db
-demo/benchmark/bench.db
+benchmark/bench.db
 
 # Package Files
 *.jar
@@ -44,8 +44,8 @@ replay_pid*
 # Temp scripts
 _script_*.bat
 _script_*.sh
-demo/benchmark/bench.db
-demo/benchmark/target/
+benchmark/bench.db
+benchmark/target/
 
 # Reasonix agent workspace
 .reasonix/

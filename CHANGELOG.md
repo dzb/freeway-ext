@@ -24,7 +24,7 @@
 ### Changed
 
 - **Benchmark moved to the consumer tree**: `freeway-benchmark` is now
-  `demo/benchmark`, alongside `demo/registry-server`. It remains a Maven reactor
+  `benchmark`, alongside `demo/registry-server`. It remains a Maven reactor
   module but is not part of the extension composition, the Jeno build or the
   published artifacts; the artifactId is unchanged.
 - **Dependency updates**: slf4j-api 2.0.20 (#23, `1341be5`), Kafka Clients

@@ -36,7 +36,7 @@ Central credentials.
    the suite with the report written into the repo:
 
    ```bash
-   mvn -f demo/benchmark/pom.xml exec:java \
+   mvn -f benchmark/pom.xml exec:java \
      -Dexec.mainClass=com.jujin.freeway.bench.BenchApp \
      -Dexec.args="suite --engines=... --output=docs/benchmark-<version>.md"
    ```

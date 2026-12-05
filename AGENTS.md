@@ -87,7 +87,7 @@ the client only in server tests).
 
 ### Consumers
 
-`demo/benchmark` (JMH comparison suite and `bench` CLI) and
+`benchmark` (JMH comparison suite and `bench` CLI) and
 `demo/registry-server` are consumers, not part of the extension module set. They
 remain Maven reactor modules for CI and local runs; the benchmark is not in the
 Jeno build and is not published.

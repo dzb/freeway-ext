@@ -202,7 +202,7 @@
         <module>freeway-cloud-consul</module>
         <module>freeway-cloud-k8s</module>
         <module>freeway-db-hikari</module>
-        <module>demo/benchmark</module>
+        <module>benchmark</module>
         <module>demo/registry-server</module>
     </modules>
 

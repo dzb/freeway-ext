@@ -29,8 +29,8 @@ import com.jujin.freeway.bench.harness.ServerHarness;
  * {@link ForkedRunner} and every process/classpath detail in {@link BenchProcesses}.
  *
  * <pre>
- * mvn -f demo/benchmark/pom.xml -am process-classes
- * mvn -f demo/benchmark/pom.xml exec:java \
+ * mvn -f benchmark/pom.xml -am process-classes
+ * mvn -f benchmark/pom.xml exec:java \
  *   -Dexec.mainClass=com.jujin.freeway.bench.run.BenchFork \
  *   -Dbench.engine=freeway -Dbench.mode=keepalive \
  *   -Dbench.requests=20000 -Dbench.concurrency=32 -Dbench.runs=3

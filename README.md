@@ -50,10 +50,10 @@ extension module set. They stay in the Maven reactor for CI and local runs:
 
 | Directory | Purpose |
 |---|---|
-| `demo/benchmark` | JMH comparison suite and the `bench` CLI; depends on both engine adapters, not published |
+| `benchmark` | JMH comparison suite and the `bench` CLI; depends on both engine adapters, not published |
 | `demo/registry-server` | Standalone Fleet registry demo, not published |
 
-`demo/benchmark`'s robaho dependency is runtime-only: it supplies the
+`benchmark`'s robaho dependency is runtime-only: it supplies the
 `robaho-native` comparison engine through the JDK `HttpServer` SPI and is absent
 from the benchmark compile classpath.
 
@@ -149,7 +149,7 @@ enabled.
 
 Both adapters register their engine as `HttpEngine.primary()`. This only matters
 when both artifacts end up on the same classpath, for example in
-`demo/benchmark`. In that case, disable auto-discovery
+`benchmark`. In that case, disable auto-discovery
 (`FreewayApp.create(...).autoDiscovery(false)`) and install the desired module
 explicitly, or resolve the engine by id.
 

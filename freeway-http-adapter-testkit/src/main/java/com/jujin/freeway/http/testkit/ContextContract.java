@@ -27,13 +27,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * What an engine adapter tells the application about the transport, and what it must forget between
- * two requests: a pooled context has to report TLS honestly and must never carry one request's
+ * What an engine adapter tells the application about the transport, and what it must not inherit
+ * between two requests: an exchange has to report TLS honestly and must never carry one request's
  * state into the next.
  */
 public abstract class ContextContract extends EngineFixture {
@@ -111,10 +112,9 @@ public abstract class ContextContract extends EngineFixture {
 
   @Test
   void contextStateIsFreshWhenTheRequestDoesNotSendACorrelationId() throws Exception {
-    // The context is pooled per thread and keeps its own correlation id: a
-    // context reused for the next request must not still carry the previous
-    // request's id (an absent X-Request-Id leaves setCorrelationId a no-op, so
-    // only the metadata reset can clear it).
+    // The exchange is created per request, so it cannot inherit a previous
+    // request's metadata: an absent X-Request-Id must still yield a fresh id,
+    // and no two requests may report the same one.
     try (var server = start(Pipelines.of(routes()))) {
       var client = HttpClients.plain();
       String base = uri(server, "/id").toString();
@@ -137,12 +137,68 @@ public abstract class ContextContract extends EngineFixture {
   }
 
   @Test
+  void requestHeaderNamesAreReportedLowercase() throws Exception {
+    // The RequestView contract says headers() keys are lowercase, and both
+    // engines achieve it by canonicalizing at their context boundary — inside
+    // the engine, not in a shared wrapper. A new engine can therefore silently
+    // skip it, so the map shape is a contract, not an implementation detail.
+    try (var server = start(Pipelines.of(routes()))) {
+      var response =
+          HttpClients.plain()
+              .send(
+                  HttpRequest.newBuilder(uri(server, "/header-names"))
+                      .header("X-Trace-Id", "t-1")
+                      .GET()
+                      .build(),
+                  HttpResponse.BodyHandlers.ofString());
+      String names = response.body();
+      assertTrue(
+          names.contains("x-trace-id"),
+          engineName() + " must report the header under its lowercase name, got: " + names);
+      assertEquals(
+          names.toLowerCase(Locale.ROOT),
+          names,
+          engineName() + " must report every header name lowercase, got: " + names);
+    }
+  }
+
+  @Test
+  void aBodylessStatusCarriesNoContentLengthEvenWhenTheHandlerSetsOne() throws Exception {
+    // RFC 9110 §8.6: 204/205/304 must not carry Content-Length. The shared
+    // output path decides this, but each engine writes its own wire headers —
+    // a handler-set value must not leak past the engine's writer.
+    try (var server =
+        start(
+            Pipelines.of(
+                List.of(
+                    Route.get(
+                        "/nobody",
+                        ctx -> {
+                          ctx.setHeader("Content-Length", "5");
+                          ctx.sendText(204, "");
+                        }))))) {
+      var response =
+          HttpClients.plain()
+              .send(
+                  HttpRequest.newBuilder(uri(server, "/nobody")).GET().build(),
+                  HttpResponse.BodyHandlers.ofString());
+      assertEquals(204, response.statusCode());
+      assertTrue(
+          response.headers().firstValue("content-length").isEmpty(),
+          engineName()
+              + " must drop Content-Length on a 204 (got headers "
+              + response.headers().map()
+              + ")");
+    }
+  }
+
+  @Test
   void oversizedBodyIsRejectedByTheSharedAccounting() throws Exception {
     // maxBodySize must answer the same 413 whatever layer trips first: the
-    // shared AbstractHttpContext.readBody accounting, or Undertow's native
-    // MAX_ENTITY_SIZE mapped from the same config (surfaced as the shared
-    // BodyTooLargeException). Never a dropped connection, never a body
-    // truncated to look complete.
+    // shared HttpExchangeSupport body accounting (one limiter,
+    // LimitedInputStream), or Undertow's native MAX_ENTITY_SIZE mapped from
+    // the same config (surfaced as the shared BodyTooLargeException). Never a
+    // dropped connection, never a body truncated to look complete.
     var config = defaultConfig().withMaxBodySize(16);
     try (var server = start(Pipelines.of(routes()), config)) {
       var resp =
@@ -165,12 +221,14 @@ public abstract class ContextContract extends EngineFixture {
 
   private static List<Route> routes() {
     return List.of(
-        Route.get("/ping", ctx -> ctx.send(200, "pong")),
-        Route.get("/id", ctx -> ctx.send(200, ctx.correlationId())),
+        Route.get("/ping", ctx -> ctx.sendText(200, "pong")),
+        Route.get(
+            "/header-names", ctx -> ctx.sendText(200, String.join(",", ctx.headers().keySet()))),
+        Route.get("/id", ctx -> ctx.sendText(200, ctx.correlationId())),
         Route.get(
             "/facts",
             ctx ->
-                ctx.send(
+                ctx.sendText(
                     200,
                     ctx.isSecure()
                         + "|"
@@ -181,7 +239,7 @@ public abstract class ContextContract extends EngineFixture {
             "/echo",
             ctx -> {
               ctx.body();
-              ctx.send(200, "ok");
+              ctx.sendText(200, "ok");
             }));
   }
 }

@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.jujin.freeway.boot.AppRuntime;
 import com.jujin.freeway.boot.FreewayApp;
-import com.jujin.freeway.cloud.CloudModule.ConfigKeys;
-import com.jujin.freeway.cloud.discovery.CloudDiscoveryModule;
-import com.jujin.freeway.cloud.discovery.Endpoint;
 import com.jujin.freeway.cloud.discovery.ServiceDiscovery;
+import com.jujin.freeway.cloud.discovery.ServiceEndpoint;
 import com.jujin.freeway.cloud.discovery.ServiceInstance;
+import com.jujin.freeway.cloud.member.MemberModule;
+import com.jujin.freeway.cloud.member.MemberModule.ConfigKeys;
 import com.jujin.freeway.http.HttpModule;
 import com.jujin.freeway.http.HttpServer;
 import java.time.Duration;
@@ -29,16 +29,16 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  *
  * <p>Two shapes. The first drives the adapter directly (register → discover → renew → unregister).
  * The second is the one a stub cannot prove: a real {@code FreewayApp} whose core {@code
- * RegistryLifecycleHook} registers this process into Consul on start and deregisters it on close —
- * the adapter under the real lifecycle, not under a hand-rolled call sequence.
+ * MemberHook} registers this process into Consul on start and deregisters it on close — the adapter
+ * under the real lifecycle, not under a hand-rolled call sequence.
  */
 @EnabledIfEnvironmentVariable(named = "FREEWAY_TEST_CONSUL", matches = ".*")
 class ConsulIntegrationTest {
 
-  private static ConsulWiring wiring() {
+  private static ConsulOptions options() {
     String address = System.getenv().getOrDefault("FREEWAY_TEST_CONSUL", "127.0.0.1:8500");
     String[] hostPort = address.split(":", 2);
-    return ConsulWiring.defaults()
+    return ConsulOptions.defaults()
         .withAgentHost(hostPort[0])
         .withAgentPort(hostPort.length > 1 ? Integer.parseInt(hostPort[1]) : 8500)
         .withTtl(Duration.ofSeconds(30));
@@ -46,19 +46,19 @@ class ConsulIntegrationTest {
 
   @AfterEach
   void clearProperties() {
-    System.clearProperty(ConfigKeys.REGISTRY_SERVICE_ID);
-    System.clearProperty(ConfigKeys.REGISTRY_SHUTDOWN_DRAIN);
+    System.clearProperty(ConfigKeys.MEMBER_SERVICE_ID);
+    System.clearProperty(ConfigKeys.MEMBER_SHUTDOWN_DRAIN);
   }
 
   @Test
   void adapterRoundTripAgainstALiveAgent() {
-    ConsulClient client = new ConsulClient(wiring());
+    ConsulClient client = new ConsulClient(options());
     String serviceId = "freeway-it-" + UUID.randomUUID();
     ServiceInstance instance =
         ServiceInstance.of(
             serviceId,
             "i1",
-            Endpoint.of("https", "10.1.2.3", 8443, "/api"),
+            ServiceEndpoint.of("https", "10.1.2.3", 8443, "/api"),
             Map.of("zone", "test"));
     try {
       client.register(instance);
@@ -85,12 +85,11 @@ class ConsulIntegrationTest {
   @Test
   void theCoreLifecycleRegistersAndDeregistersThroughConsul() throws Exception {
     String serviceId = "freeway-it-" + UUID.randomUUID();
-    System.setProperty(ConfigKeys.REGISTRY_SERVICE_ID, serviceId);
-    System.setProperty(ConfigKeys.REGISTRY_SHUTDOWN_DRAIN, "PT0S");
+    System.setProperty(ConfigKeys.MEMBER_SERVICE_ID, serviceId);
+    System.setProperty(ConfigKeys.MEMBER_SHUTDOWN_DRAIN, "PT0S");
 
     try (AppRuntime app =
-        FreewayApp.create(new HttpModule(), new CloudDiscoveryModule(), new ConsulModule())
-            .start()) {
+        FreewayApp.create(new HttpModule(), new MemberModule(), new ConsulModule()).start()) {
 
       int port = app.get(HttpServer.class).port();
       ServiceDiscovery discovery = app.get(ServiceDiscovery.class);
@@ -104,7 +103,7 @@ class ConsulIntegrationTest {
           "the registered endpoint is the process's own HTTP port");
     }
     // close() ran the hook's unregister; the service is gone from Consul.
-    ServiceDiscovery afterClose = new ConsulServiceDiscovery(new ConsulClient(wiring()));
+    ServiceDiscovery afterClose = new ConsulServiceDiscovery(new ConsulClient(options()));
     assertTrue(
         awaitInstances(afterClose, serviceId, 0).isEmpty(), "close must deregister the instance");
   }

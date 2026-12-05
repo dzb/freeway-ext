@@ -6,7 +6,7 @@ Adapters and integrations for the [Freeway](https://github.com/dzb/freeway)
 framework, built against the core version pinned in `<freeway.version>`
 (currently `2.0.3`).
 
-**Latest release: 2.0.0** — [release notes](docs/releases/release-notes-2.0.0.md)
+**Latest release: 2.0.3** — [release notes](docs/releases/release-notes-2.0.3.md)
 
 [Documentation](docs/README.md) · [Modules](#modules) · [HTTP adapters](#http-adapters) · [Kafka adapter](#kafka-adapter) · [Build](#build)
 

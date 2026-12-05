@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to validate (for example 2.0.3); dispatch is a dry run'
+        required: true
+        type: string
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -124,3 +129,83 @@ jobs:
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
+
+  release:
+    name: release Jeno repository
+    needs: [build, jeno, docs]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Install Jeno
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq minisign
+          curl -fsSL https://github.com/dzb/jeno-cargo/releases/download/v0.3.12/install.sh -o /tmp/install-jeno.sh
+          bash /tmp/install-jeno.sh
+          "$HOME/.jeno/bin/jeno" --version
+          echo "$HOME/.jeno/bin" >> "$GITHUB_PATH"
+      - name: Resolve version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Release gate
+        run: ./ci/release-gate.sh "$VERSION"
+      - name: Check out core at the matching tag
+        run: git clone --depth 1 --branch "v$VERSION" https://github.com/dzb/freeway.git ../freeway
+      - name: Build core with Jeno
+        run: ../freeway/build.sh
+      - name: Build ext with Jeno
+        run: ./build.sh
+      - name: Package the offline repository
+        run: |
+          mkdir -p dist
+          tar -czf "dist/freeway-ext-repo-$VERSION.tar.gz" -C vendor .
+          (cd dist && sha256sum "freeway-ext-repo-$VERSION.tar.gz" > "freeway-ext-repo-$VERSION.tar.gz.sha256")
+      - name: Publish gh-pages (tag only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./ci/publish-pages.sh "$VERSION"
+      - name: Smoke-consume from Pages (tag only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./ci/smoke-consume.sh "$VERSION"
+      - name: Build release notes (tag only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PAGES="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          {
+            cat "docs/releases/release-notes-$VERSION.md"
+            printf '\n\n## Consume this release\n\n'
+            printf 'Jeno repository (GitHub Pages):\n\n```toml\n'
+            printf '[limits]\nmax-depth = 5\n\n'
+            printf '[repos.freeway-ext]\ntype = "jeno"\nurl = "%s/"\n\n' "$PAGES"
+            printf '[deps]\n"freeway-http-jetty" = "freeway-ext:%s"\n```\n\n' "$VERSION"
+            printf 'The repository is self-contained: it carries the matching core 2.0.3 artifacts alongside the adapters.\n\n'
+            printf 'Offline tarball: download `freeway-ext-repo-%s.tar.gz`, extract it, then use:\n\n' "$VERSION"
+            printf '```toml\n[repos.freeway-ext]\ntype = "jeno"\nurl = "/path/to/freeway-ext-repo"\n```\n'
+          } > dist/release-notes.md
+      - name: Create GitHub release (tag only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete "$GITHUB_REF_NAME" --yes || true
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Freeway Ext $VERSION" \
+            --notes-file dist/release-notes.md \
+            "dist/freeway-ext-repo-$VERSION.tar.gz" \
+            "dist/freeway-ext-repo-$VERSION.tar.gz.sha256"

@@ -28,18 +28,18 @@ runtime, broker, registry or database pool.
     </tr>
   </thead>
   <tbody>
-    <tr><td nowrap>freeway-http-jetty</td><td>Jetty 12 deployments, Servlet-style processing or existing Jetty tooling</td><td><a href="https://jetty.org">Jetty</a> 12.1.13</td></tr>
-    <tr><td nowrap>freeway-http-undertow</td><td>Undertow-specific handler/listener configuration or existing Undertow tooling</td><td><a href="https://undertow.io">Undertow</a> 2.4.3.Final</td></tr>
-    <tr><td nowrap>freeway-mq-kafka</td><td>Distributed event streaming across services</td><td><a href="https://kafka.apache.org">Kafka Clients</a> 4.3.1</td></tr>
+    <tr><td nowrap>freeway-http-jetty</td><td>Jetty 12 deployments, Servlet-style processing or existing Jetty tooling</td><td><a href="https://jetty.org">Jetty</a> 12.1.14</td></tr>
+    <tr><td nowrap>freeway-http-undertow</td><td>Undertow-specific handler/listener configuration or existing Undertow tooling</td><td><a href="https://undertow.io">Undertow</a> 2.4.4.Final</td></tr>
+    <tr><td nowrap>freeway-mq-kafka</td><td>Distributed event streaming across services</td><td><a href="https://kafka.apache.org">Kafka Clients</a> 4.4.0</td></tr>
     <tr><td nowrap>freeway-fleet-protocol</td><td>Fleet wire contract, headers and shared keys</td><td>none</td></tr>
     <tr><td nowrap>freeway-cloud-fleet</td><td>Fleet client, discovery and registry adapter</td><td>none — JDK HttpClient only</td></tr>
-    <tr><td nowrap>freeway-fleet-server</td><td>Standalone executable Fleet Server application with embedded H2 and dashboard</td><td><a href="https://h2database.com">H2</a> 2.5.250</td></tr>
+    <tr><td nowrap>freeway-fleet-server</td><td>Standalone executable Fleet Server application with embedded H2 and dashboard</td><td><a href="https://h2database.com">H2</a> 2.5.252</td></tr>
     <tr><td nowrap>freeway-cloud-consul</td><td>Service discovery and membership backed by Consul (non-Kubernetes deployments)</td><td>none — JDK HttpClient only</td></tr>
     <tr><td nowrap>freeway-cloud-k8s</td><td>Read-only Kubernetes EndpointSlice discovery adapter</td><td><a href="https://github.com/fabric8io/kubernetes-client">Fabric8 Kubernetes Client</a> 8.0.0</td></tr>
     <tr><td nowrap>freeway-db-hikari</td><td>Connection pooling tuned for high-concurrency OLTP</td><td><a href="https://github.com/brettwooldridge/HikariCP">HikariCP</a> 7.1.0</td></tr>
     <tr><td nowrap>freeway-benchmark</td><td>JMH comparison suite and the bench CLI (not published)</td><td><a href="https://github.com/openjdk/jmh">JMH</a> 1.37; <a href="https://github.com/robaho/httpserver">robaho</a> 1.0.29 (runtime)</td></tr>
     <tr><td nowrap>freeway-http-adapter-testkit</td><td>Shared fixtures and contracts every engine must pass (test scope only)</td><td>JUnit 6.1.3</td></tr>
-    <tr><td nowrap>freeway-logging-testkit</td><td>Cross-JVM proof of Logback takeover, JUL isolation and default exclusion (test scope only, not published)</td><td><a href="https://logback.qos.ch">Logback</a> 1.5.38</td></tr>
+    <tr><td nowrap>freeway-logging-testkit</td><td>Cross-JVM proof of Logback takeover, JUL isolation and default exclusion (test scope only, not published)</td><td><a href="https://logback.qos.ch">Logback</a> 1.6.8</td></tr>
   </tbody>
 </table>
 

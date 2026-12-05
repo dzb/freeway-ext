@@ -23,6 +23,10 @@
 
 ### Changed
 
+- **Dependency updates**: Undertow 2.4.4.Final, Jetty 12.1.14, Kafka Clients
+  4.4.0, SQLite JDBC 3.54.1.0, H2 2.5.252, SLF4J 2.0.20, Logback 1.6.8 (testkit),
+  Spotless 3.12.0, Maven Surefire 3.6.1 (demo), and
+  `dependency-review-action` 5.0.1.
 - **Adapters follow the core membership vocabulary**: Fleet and Consul now
   compose with `MemberModule`, `MemberHook` and `MemberReadiness`, and read the
   member identity/lifecycle keys under `freeway.cloud.member.*` (the

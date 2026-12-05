@@ -1,6 +1,194 @@
 # Changelog
 
-## Unreleased
+## 2.0.1 - unreleased
+
+### Added
+
+- **Fleet client transport hardening**: writes fan out concurrently, node
+  failures are collected per node, `freeway.fleet.fanout-min-successes`
+  controls the write threshold, and the client records transport-only
+  `fleet.client.*` metrics. Member lifecycle and cache metrics remain
+  core-owned.
+- **Fleet Server is now an executable application**: `FleetServerMain`, an
+  embedded dashboard/admin API, a shaded executable jar and Linux/macOS/Windows
+  launchers are packaged as one `fleet-<version>.zip` binary distribution. `demo/registry-server`
+  remains a non-published development demo.
+- **Fleet server health and lease maintenance**: `LeaseStore.ping` /
+  `evictExpired`, a `fleet-server` health contributor,
+  `freeway.fleet.lease-ttl`, `freeway.fleet.eviction-interval`, periodic
+  cleanup and `fleet.server.*` metrics.
+- **Kubernetes discovery adapter**: `freeway-cloud-k8s` reads ready
+  `EndpointSlice` endpoints and binds `ServiceDiscovery` only. Kubernetes
+  owns membership; the adapter intentionally binds no `ServiceRegistry`.
+
+### Changed
+
+- **Adapters follow the core membership vocabulary**: Fleet and Consul now
+  compose with `MemberModule`, `MemberHook` and `MemberReadiness`, and read the
+  member identity/lifecycle keys under `freeway.cloud.member.*` (the
+  `freeway.cloud.registry.type` backend declaration is unchanged).
+- **Consul docs and tests** now describe the core lifecycle rather than the
+  removed registration-package names; the local-backend assumption is gone.
+- **Build trains**: the parent version and `freeway.version` move to `2.0.1`,
+  matching the core release and inheriting the `f2` / `F2` configuration input
+  aliases.
+- **Fleet write adapter is named by role**: `FleetRegistrar` → `FleetRegistry`,
+  matching the `ServiceRegistry` contract and the existing `FleetDiscovery`
+  read-side adapter.
+- **Fleet key ownership follows the readers**: shared token keys remain in
+  `FleetKeys`; client-only nodes/timeout/cache keys move to
+  `FleetModule.ConfigKeys`. The Fleet server H2 dependency is now runtime, not
+  test-only, so the published server artifact actually contains its default
+  store.
+- **Fleet client artifact follows the cloud adapter naming**: `freeway-fleet` →
+  `freeway-cloud-fleet`; the adapter package is now
+  `com.jujin.freeway.cloud.fleet`. The independent
+  `freeway-fleet-protocol` and `freeway-fleet-server` modules keep their names.
+
+## 2.0.0 - 2026-11-16
+
+### Added
+
+- **`freeway-logging-testkit`** (not published): cross-JVM logging-backend integration tests. Real
+  Logback takes over the SLF4J binding under `-Dfreeway.log.system=logback` / `auto`; the default
+  stays Freeway's JUL backend and reports the unselected Logback on the classpath. The probe also
+  pins that Freeway leaves JUL untouched in external mode (no JUL handlers, no forwarding). A single
+  JVM cannot verify the one-time SLF4J binding, so the probe runs in its own process.
+
+### Changed
+
+- **Readiness follows the explicit core capability**: `FleetRegistrar` and
+  `ConsulServiceRegistry` implement `ReadinessAwareRegistry`; the removed
+  `ServiceRegistry.supportsReadiness()` flag and default no-op methods are no
+  longer claimed by adapters.
+- **Benchmark follows EventBus channel vocabulary**: the bench CLI and listener
+  tests use `publishEvent` / `EventSubscriber.ofEvent`, matching core 2.0.
+- **Consul input bundle is named by role**: `ConsulWiring` → `ConsulOptions`,
+  because every field is a caller-selectable value, not an object collaborator.
+- **Adapters follow the core's input split**: the benchmark harness constructs
+  `FreewayHttpEngine.Deps` + `Options`, and the adapter testkit constructs
+  `RpcHttpClientDefault.Deps` + `Options`.
+- **Documentation reorganised and translated to English**: the docs tree now
+  follows the core conventions (`audits/`, `benchmarks/`, `design/`, `releases/`,
+  lower-case kebab-case names, `docs/README.md` index); every remaining Chinese
+  document and all historical CHANGELOG sections were translated.
+- **Both HTTP adapters now compose `HttpTransport` / `HttpExchangeSupport`**: core 2.0 deleted
+  `AbstractHttpContext` / `AbstractWebSocketSession`, so the extension points are two SPIs plus
+  two final policy objects. `UndertowHttpContext` / `JettyHttpContext` are therefore gone,
+  replaced by `UndertowHttpTransport` / `JettyHttpTransport` (implementing `HttpTransport`):
+  they keep only the engine's request reading and response writing, while status/header
+  validation, `Date`, `Content-Length`, the gzip decision, `Vary` and the body limit are all
+  handled by the support. Engine dispatch builds a transport + support per request; the two
+  `ThreadLocal` pools, `reset` and `setCompression` are gone — per-request objects remove the
+  reset obligation and cross-request state bleed.
+- **WebSocket sessions now compose `WebSocketTransport` / `WebSocketSessionSupport`**:
+  `UndertowWebSocketSession` / `JettyWebSocketSession` are gone, replaced by
+  `UndertowWebSocketTransport` / `JettyWebSocketTransport`. The 123-byte close-reason
+  truncation now has exactly one implementation (in the support), instead of one per adapter.
+- **Core API renames for 2.0**: `SslSettings` → `SslConfig`, `HttpEngine.secure()` →
+  `isSecure()`, `ExchangeHandler.websocket()` → `matchWebSocket()`,
+  `HttpResponse.output(byte[])` → `body(byte[])`, `send(int, String)` →
+  `sendText(int, String)`; `ErrorHandler` → `ErrorMapper` (returns
+  `Optional<ErrorResponse>` instead of writing the response and returning a boolean:
+  `HttpServer` is the only write point).
+- **Cloud surface renames for 2.0**: `Endpoint` → `ServiceEndpoint`, `Health` →
+  `ServiceHealth`, `CloudException` → `RpcException`, `CloudHttpClientDefault` →
+  `RpcHttpClientDefault`, `CloudDiscoveryModule` → `DiscoveryModule`,
+  `Container.isActiveBinding` → `isActiveBindingMarked`, `JsonUtils.stringify` →
+  `toJson`, `DatabaseStats` → `PoolStats`.
+- **The testkit's contract shape follows core**: `Pipelines`' error-handler list now uses
+  `ErrorMapper`; `ContextContract`'s shared-accounting assertion comments point at
+  `HttpExchangeSupport` + `LimitedInputStream` and require "a fresh exchange per request"
+  instead of "resetting a pooled context".
+
+### Removed
+
+- **`freeway-benchmark`'s dependency on a pooled `HttpContextImpl`**: the three HTTP
+  benchmarks now build an `HttpExchangeSupport` + a new `BenchTransport` per op. Reusing one
+  support would be blocked on the second write by the `committed` guard, which is not the
+  production path.
+
+### Redundancy cleanup under the 2.0 convergence principle
+
+The criterion is core `TASTE.md`'s "one owner per fact", not "merge what looks duplicated".
+
+- **Request-snapshot conversion exists once**: both adapters used to write
+  `snapshotQueryParameters` / `snapshotHeaders` separately (one copy in the engine for
+  WebSocket upgrades, one in the transport for the HTTP path), keeping two views of the same
+  request consistent with two pieces of code. Conversion now belongs to the transport
+  (`UndertowHttpTransport.snapshotHeaders/snapshotQueryParams`, the same names in
+  `JettyHttpTransport`); the engine's WebSocket path calls them directly and its three private
+  helpers are deleted. Path variables are snapshotted by `WebSocketMatch`'s compact constructor
+  (it already used `List.copyOf`), so the adapters no longer copy them again.
+- **Undertow no longer re-parses TLS protocols/cipher suites**: `SslConfig` already parses
+  `freeway.http.ssl.protocols` / `ciphers` into `List<String>`, yet the adapter read the raw
+  strings again through `prop(...)` and re-split them with a private `splitCommaSeparated` —
+  two owners of one rule. It now reads `tls.protocols()` / `tls.ciphers()` directly, and the
+  private `splitCommaSeparated`, the unused `keyStoreType` and the `prop(key, default)`
+  overload are deleted. A new
+  `UndertowTlsTest.restrictedProtocolsActuallyNarrowTheHandshake` pins that the parsed list
+  actually reaches XNIO (deleting the `setSocketOption` turns it red).
+- **Jetty's three `HttpConfiguration` sites converge on one factory**: the cleartext, TLS and
+  h2c branches each reset `setSendDateHeader(false)` and
+  `setRequestHeaderSize(maxHeaderBytes)`, so one missed change makes the Date or the header
+  limit apply on only one branch. `httpConfiguration(config, secure)` is now the only
+  construction point; `secure` only decides whether to add `SecureRequestCustomizer`.
+- **`safeCorrelationId` is deleted from Undertow**: the support's header validation
+  (`HttpHeaders.requireValidValue` rejects CTL) is already the only line of defence, and the
+  adapter's UUID-replacement helper has no callers after the refactor. Jetty's method of the
+  same name still has a caller (the WebSocket upgrade response), so it stays.
+- **Kafka list parsing delegates to `SymbolSpec.splitList`**: `KafkaConfig.parseList`'s
+  hand-written "trim, drop empty segments" was word-for-word the cascade's rule; it now
+  delegates to the shared implementation, which remains the only owner of the rule.
+- **Benchmark class names and README follow the 2.0 vocabulary**:
+  `HttpContextLookupBenchmark` / `HttpContextOutputBenchmark` →
+  `HttpExchangeLookupBenchmark` / `HttpExchangeOutputBenchmark` (the underlying type was
+  already renamed to `HttpExchange`), with `repro.sh` updated; the README claim that "these
+  types are package-private" is corrected — `HttpExchangeSupport` is public, and the genuine
+  white-box packages are `Http1xParser` / `WebSocketFrame`.
+
+### Fixed
+
+- **The Kafka adapter test bound a second `JsonCodec`**: since 2.0 `JsonCodec` is a built-in
+  IoC capability, and the explicit binding in `KafkaModuleContainerTest` coexisted with the
+  built-in default, so `container.get(JsonCodec.class)` threw `AmbiguousBindingException`.
+  The three bindings are deleted; the container's built-in provides it.
+
+## 1.5.7 - 2026-11-02
+
+### Fixed
+
+- **Release bundles are no longer rejected by Central**: `central-publishing-maven-plugin`
+  0.11.0 packed `maven-metadata-local.xml` / `_remote.repositories` into the bundle, and
+  Central rejected the whole bundle on sight of a directory without a POM ("Bundle has
+  content that does NOT have a .pom file"). Upgraded to 0.12.0 (already used by core); the
+  plugin now removes that metadata before packaging.
+
+- **The inbound header limit `maxHeaderBytes` used to be a per-engine constant**: Undertow
+  hard-coded `MAX_HEADER_SIZE=8192`; Jetty's cleartext branch used a bare `ServerConnector`
+  and did not even build the shared `HttpConfiguration`, so the new field (default 16 KiB)
+  applied on neither adapter and was never reported. Undertow now reads `MAX_HEADER_SIZE` and
+  maps it to HTTP/2's `HTTP2_SETTINGS_MAX_HEADER_LIST_SIZE`; Jetty's three branches share one
+  `HttpConfiguration.setRequestHeaderSize` (the cleartext branch goes through
+  `HttpConnectionFactory` too, so a Jetty default no longer overrides the shared config). The
+  testkit gains `HeaderBudgetContract`: a 1 KiB budget rejects 4 KiB headers, a 16 KiB budget
+  accepts them; both engines inherit it.
+- **Consul did not implement the readiness seam**: `register(instance, Health)` used the
+  interface default, so `ConsulClient.register` wrote the TTL check as `passing` — an
+  unready instance became discoverable as soon as it registered; `markReady` was a default
+  no-op, so core's readiness gate had no effect on Consul. It now writes `passing`/`critical`
+  from `Health.ready()`, and `markReady` calls `/v1/agent/check/pass|fail` (404 answers false
+  so the heartbeat re-registers; other non-2xx throw so core records unhealthy), with a test
+  covering starting→passing.
+- **`freeway.kafka.properties` may not override adapter-owned client keys**:
+  `enable.auto.commit=true` would make Kafka advance offsets outside the subscriber's
+  explicit commit, silently degrading handler-retry at-least-once into at-most-once;
+  group/cluster/(de)serializer keys are the same. Startup rejects them and names the key.
+- **The Consul module's assembly dependency is documented**: `ConsulModule` must be placed
+  together with `CloudModule` (or at least `CloudDiscoveryModule`); the container declares a
+  module class only once, so it cannot bring it in as a `@SubModule`.
+
+## 1.5.6
 
 ### Removed
 
@@ -18,6 +206,36 @@
   35 + the rest of the reactor, all green after removal.
 
 ### Added
+
+- **`freeway-cloud-consul` — Consul service-discovery adapter.** Binds `ServiceRegistry` and
+  `ServiceDiscovery` **primary**, replacing core's `@Local` in-process defaults, so a
+  non-Kubernetes deployment gets real cross-process discovery. It implements the four seam
+  operations only: core's `RegistryLifecycleHook` still registers/renews/re-registers/unregisters,
+  its `RegistryHealthContributor` deactivates itself once the active binding is no longer
+  `@Local`, and `drainWindow()` (default `PT5S`) feeds
+  `freeway.cloud.registry.shutdown-drain=auto` — none of that is re-implemented here.
+  `Endpoint.scheme`/`basePath` travel in Consul `Meta` under reserved `freeway-*` keys
+  (hyphens, not dots — Consul rejects a `Meta` key containing `.`; the outbound URL is rendered
+  from all four fields, so dropping them would silently mis-call an https or path-prefixed
+  service); application metadata is copied verbatim. The register payload writes an explicit
+  `CheckID` (Consul would otherwise derive `service:{id}` and `renew` would 404) and arms the
+  TTL check `Status: passing` (a TTL check starts critical, so without it the instance is
+  undiscoverable until the first heartbeat). **No third-party
+  client** — the agent's HTTP API is reached with the JDK `HttpClient`. Config keys are
+  `freeway.cloud.consul.{agent-host,agent-port,scheme,token,ttl,drain-window}`, declared in the
+  module's `ConfigKeys` and contributed to the unknown-key vocabulary. `renew` distinguishes
+  "the agent no longer holds it" (404 → `false`, core re-registers) from "could not determine"
+  (any other non-2xx → throws, core marks the node unhealthy and logs) rather than treating a
+  403 or 5xx as a lost lease; a health entry Consul holds without a routable `Address`/`Port`
+  is skipped with a warning instead of aborting discovery for the whole service. The four
+  collaborators are package-private — only `ConsulModule` is public, since no public signature
+  names the others. 9 tests against a stubbed
+  agent plus container replacement, and a gated `ConsulIntegrationTest` (`FREEWAY_TEST_CONSUL`,
+  default `127.0.0.1:8500`): adapter round-trip and a real `FreewayApp` whose lifecycle hook
+  registers/deregisters through Consul. **Run against a live agent** (Consul 2.0.4 dev agent):
+  13/13 green; skipped without the variable, red against a dead address. Four behaviors the
+  stub could not catch were found and fixed this way (see the design doc's §3.1). Design:
+  `docs/design/consul-adapter.md`.
 
 - **every ext module now contributes its config vocabulary to the unknown-key check** — undertow,
   jetty, hikari and kafka spell their keys in a nested `ConfigKeys` table (full literals, the core
@@ -888,7 +1106,7 @@
   Dependabot keep the build green and dependencies current; Apache-2.0 license
   headers added to all sources; Spotless (google-java-format) enforces a
   consistent style at `verify`.
-- **Docs**: `docs/RELEASE.md` documents the snapshot release flow (verify →
+- **Docs**: `docs/release.md` documents the snapshot release flow (verify →
   changelog → tag → deploy → benchmark archive).
 - **Benchmark**: `compare`/`list`/`history` render local time and tolerate null
   `created_at` rows.

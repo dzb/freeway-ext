@@ -40,6 +40,8 @@ jobs:
       # The benchmark is a standalone consumer, not a reactor module.
       - name: Build the standalone benchmark
         run: mvn -B -ntp -f benchmark/pom.xml verify -Dgpg.skip=true
+      - name: Build the standalone demo
+        run: mvn -B -ntp -f demo/registry-server/pom.xml verify -Dgpg.skip=true
 
   jeno:
     name: adapters (JDK 25, Jeno)

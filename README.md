@@ -51,7 +51,7 @@ extension module set. They stay in the Maven reactor for CI and local runs:
 | Directory | Purpose |
 |---|---|
 | `benchmark` | Standalone JMH comparison suite and `bench` CLI; depends on both engine adapters, not in the reactor, not published |
-| `demo/registry-server` | Standalone Fleet registry demo, not published |
+| `demo/registry-server` | Standalone Fleet registry demo, not in the reactor, not published |
 
 `benchmark`'s robaho dependency is runtime-only: it supplies the
 `robaho-native` comparison engine through the JDK `HttpServer` SPI and is absent
@@ -264,9 +264,10 @@ mvn test
 # Single module
 mvn -pl freeway-http-undertow -am test
 
-# Standalone benchmark (after installing core and this reactor)
+# Standalone consumers (after installing core and this reactor)
 mvn -DskipTests install
 mvn -f benchmark/pom.xml verify
+mvn -f demo/registry-server/pom.xml verify
 
 # Format check
 mvn spotless:check

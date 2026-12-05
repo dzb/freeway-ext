@@ -23,12 +23,14 @@
 
 ### Changed
 
-- **Benchmark moved out of the reactor**: `freeway-benchmark` is now a
+- **Consumers moved out of the reactor**: `freeway-benchmark` is now a
   standalone `benchmark/` consumer with its own POM and explicit dependency
-  versions. It is no longer a Maven reactor module, part of the extension
-  composition, the Jeno build or the published artifacts; the artifactId is
-  unchanged. Build it after installing core and this reactor:
-  `mvn -f benchmark/pom.xml verify`.
+  versions, and `demo/registry-server` is standalone as well. Neither is a
+  Maven reactor module, part of the extension composition, the Jeno build or
+  the published artifacts; the benchmark artifactId is unchanged. Build them
+  after installing core and this reactor:
+  `mvn -f benchmark/pom.xml verify` and
+  `mvn -f demo/registry-server/pom.xml verify`.
 - **Dependency updates**: slf4j-api 2.0.20 (#23, `1341be5`), Kafka Clients
   4.4.0 (#25, `839ae25`), SQLite JDBC 3.54.1.0 (#30, `c21c708`), Spotless
   3.12.0 (#32, `fbbb22d`), Maven Surefire 3.6.1 (#33, `f1cf95a`), Undertow

@@ -42,9 +42,10 @@ mvn -pl freeway-http-undertow -am test       # one adapter + its upstream module
 mvn -pl freeway-http-adapter-testkit,freeway-http-jetty test   # the testkit is not installed
 mvn spotless:check                           # format gate — not part of `mvn test`
 
-# Standalone consumer (not in the reactor): install core and this reactor first
+# Standalone consumers (not in the reactor): install core and this reactor first
 mvn -DskipTests install
 mvn -f benchmark/pom.xml verify
+mvn -f demo/registry-server/pom.xml verify
 ```
 
 CI (GitHub Actions) does exactly what the local loop does, plus the part that

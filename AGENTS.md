@@ -1,11 +1,11 @@
 # Repository Guidelines
 
-`freeway-ext` is the JDK 25+ Maven repository holding Freeway's optional
-extensions: the HTTP engine adapters, the message-queue and connection-pool
-adapters, the Fleet registry client/server, the shared adapter testkit and the
-benchmark suite. It consumes Freeway
-core as a dependency — core never depends on it. Keep changes scoped, explicit, and
-convention over configuration.
+`freeway-ext` holds Freeway's optional extensions: the HTTP engine adapters,
+the message-queue and connection-pool adapters, the Fleet registry
+client/server, and the shared adapter testkits. The benchmark suite and the
+registry demo are standalone consumers, not part of the extension set. It
+consumes Freeway core as a dependency — core never depends on it. Keep changes
+scoped, explicit, and convention over configuration.
 
 This file is the single home for ext-repo conventions: build, module layout, naming,
 design rules, testing, commit rules. Framework-wide conventions live in the core
@@ -20,7 +20,7 @@ reactor remains the compatibility and release build. Core must be built first:
 
 ```bash
 cd ../freeway && ./build.sh                 # core: 7 Jeno modules into core/vendor
-cd ../freeway-ext && ./build.sh             # adapters: 11 Jeno modules (benchmark stays Maven)
+cd ../freeway-ext && ./build.sh             # adapters: 11 Jeno modules (consumers are standalone Maven)
 ```
 
 `build.sh` copies core's `vendor/` into this repository's `vendor/` (a
@@ -37,7 +37,7 @@ later as a `NoSuchMethodError`:
 cd ../freeway && mvn -DskipTests install     # core first
 cd ../freeway-ext
 
-mvn test                                     # every module
+mvn test                                     # the 11 reactor modules
 mvn -pl freeway-http-undertow -am test       # one adapter + its upstream modules
 mvn -pl freeway-http-adapter-testkit,freeway-http-jetty test   # the testkit is not installed
 mvn spotless:check                           # format gate — not part of `mvn test`
@@ -48,19 +48,21 @@ mvn -f benchmark/pom.xml verify
 mvn -f demo/registry-server/pom.xml verify
 ```
 
-CI (GitHub Actions) does exactly what the local loop does, plus the part that
-cannot be done locally by accident: it clones core `main`, installs that
-snapshot, then runs `verify` here, so an adapter left behind by a core change
-fails against the core it will actually consume. CI is verification-only: it
-never signs or deploys. Release is manual ([docs/release.md](docs/release.md));
-the signing key and Central credentials stay on the machine that runs it.
+CI (GitHub Actions) runs both build paths: the Jeno cascade after building core,
+and the Maven loop (install the 11-module reactor, then verify the standalone
+benchmark and demo). It clones core `main`, installs that snapshot, and builds
+against it, so an adapter left behind by a core change fails against the core
+it will actually consume. CI is verification-only: it never signs or deploys.
+Release is manual ([docs/release.md](docs/release.md)); the signing key and
+Central credentials stay on the machine that runs it.
 
 - **The format gate is not in the test lifecycle**: `spotless:check` is bound to
   `verify` (google-java-format, which also removes unused imports), so run it explicitly
   before committing.
-- **CI is `mvn -B -ntp verify -Dgpg.skip=true`.** That command resolves the GPG plugin
-  even when signing is skipped, so it is not the offline loop; use `mvn -o test` plus
-  `mvn -o spotless:check` when there is no network.
+- **CI's Maven job is `mvn -B -ntp install -Dgpg.skip=true`, then
+  `mvn -f benchmark/pom.xml verify` and `mvn -f demo/registry-server/pom.xml verify`.**
+  The install resolves the GPG plugin even when signing is skipped, so it is not the
+  offline loop; use `mvn -o test` plus `mvn -o spotless:check` when there is no network.
 - **Never run two builds over the same modules at once** — they share `target/`, and an
   incremental compile keeps the previous class, which turns an ABI break green.
 - **A core change is verified only by a `clean` build here**: when core changes but ext
@@ -136,9 +138,11 @@ Neither consumer is in the Jeno build. Build them after installing core and the
   the core SPI, not an internal abstraction layer. Duplication between them is deliberate
   — a shared abstraction that then needs per-engine fixes misrepresents the engines (see
   `docs/audits/structure-consistency-1.5.2.md` §6).
-- The parent POM inherits its build plugins from `freeway-parent` (compiler 25, surefire,
-  source, javadoc, GPG signing, Central publishing) and pins core versions through
-  `<freeway.version>` in `dependencyManagement`.
+- The reactor parent POM (the 11 modules) inherits its build plugins from
+  `freeway-parent` (compiler 25, surefire, source, javadoc, GPG signing, Central
+  publishing) and pins core versions through `<freeway.version>` in
+  `dependencyManagement`. The standalone `benchmark/` and `demo/registry-server/`
+  POMs carry their own explicit versions.
 
 ## Testing
 

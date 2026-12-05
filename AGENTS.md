@@ -71,9 +71,13 @@ the signing key and Central credentials stay on the machine that runs it.
 
 ## Module Map
 
+The repository has three groups: published adapters, test infrastructure, and
+standalone consumers.
+
+### Published adapters
+
 | Module | Purpose | Module dependencies |
 |--------|---------|---------------------|
-| `freeway-http-adapter-testkit` | Shared fixtures (`EngineFixture`, `Pipelines`) and the contracts every engine must pass | core http + commons + cloud; JUnit at compile scope (the contracts *are* the API) |
 | `freeway-http-jetty` | Jetty 12 engine adapter (`HttpEngine`) | core ioc + http + commons; jetty-server, jetty-websocket-jetty-server, jetty-http2-server, jetty-alpn-*-server |
 | `freeway-http-undertow` | Undertow engine adapter (`HttpEngine`) | core ioc + http + commons; undertow-core |
 | `freeway-mq-kafka` | Kafka durable event stream plane (`KafkaEvents`: producer + subscription table + poller) | core ioc + cloud + commons; kafka-clients |
@@ -83,19 +87,29 @@ the signing key and Central credentials stay on the machine that runs it.
 | `freeway-cloud-consul` | Consul service-discovery adapter (`ServiceRegistry` + `ServiceDiscovery`, bound primary) | core ioc + cloud + commons; **no third-party client** (JDK `HttpClient`) |
 | `freeway-cloud-k8s` | Read-only Kubernetes EndpointSlice discovery adapter (`ServiceDiscovery`, bound primary; no `ServiceRegistry`) | core ioc + cloud + commons; Fabric8 Kubernetes client |
 | `freeway-db-hikari` | HikariCP pool adapter (`Pool`) | core ioc + db; HikariCP |
-| `freeway-logging-testkit` | Cross-JVM logging-backend integration tests (not published): Logback takeover, `auto`, the default staying Freeway's JUL provider, and JUL staying untouched in external mode | core commons; logback-classic at test scope |
 
 HTTP/DB adapter modules are leaf nodes: each depends on core plus its own third-party
 library. `freeway-cloud-consul` has no third-party client (the agent is reached with the
 JDK `HttpClient`). Fleet is a first-party client/server pair (`server -> protocol`, with
 the client only in server tests).
 
+### Test infrastructure
+
+| Module | Purpose | Module dependencies |
+|--------|---------|---------------------|
+| `freeway-http-adapter-testkit` | Shared fixtures (`EngineFixture`, `Pipelines`) and the contracts every engine must pass; published test-support API | core http + commons + cloud; JUnit at compile scope (the contracts *are* the API) |
+| `freeway-logging-testkit` | Cross-JVM logging-backend integration tests (not published): Logback takeover, `auto`, the default staying Freeway's JUL provider, and JUL staying untouched in external mode | core commons; logback-classic at test scope |
+
 ### Consumers
 
-`benchmark` (JMH comparison suite and `bench` CLI) and
-`demo/registry-server` are consumers, not part of the extension module set. They
-remain Maven reactor modules for CI and local runs; the benchmark is not in the
-Jeno build and is not published.
+| Directory | Purpose |
+|-----------|---------|
+| `benchmark` | JMH comparison suite and the `bench` CLI; standalone, not in the reactor, not published |
+| `demo/registry-server` | Standalone Fleet registry demo; not in the reactor, not published |
+
+Neither consumer is in the Jeno build. Build them after installing core and the
+11-module reactor with `mvn -f benchmark/pom.xml verify` and
+`mvn -f demo/registry-server/pom.xml verify`.
 
 ## Naming
 

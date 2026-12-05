@@ -19,6 +19,11 @@ runtime, broker, registry or database pool.
 
 ### Modules
 
+The repository has three groups: published adapters, test infrastructure, and
+standalone consumers.
+
+#### Published adapters
+
 <table>
   <thead>
     <tr>
@@ -37,21 +42,37 @@ runtime, broker, registry or database pool.
     <tr><td nowrap>freeway-cloud-consul</td><td>Service discovery and membership backed by Consul (non-Kubernetes deployments)</td><td>none — JDK HttpClient only</td></tr>
     <tr><td nowrap>freeway-cloud-k8s</td><td>Read-only Kubernetes EndpointSlice discovery adapter</td><td><a href="https://github.com/fabric8io/kubernetes-client">Fabric8 Kubernetes Client</a> 8.0.0</td></tr>
     <tr><td nowrap>freeway-db-hikari</td><td>Connection pooling tuned for high-concurrency OLTP</td><td><a href="https://github.com/brettwooldridge/HikariCP">HikariCP</a> 7.1.0</td></tr>
-    <tr><td nowrap>freeway-http-adapter-testkit</td><td>Shared fixtures and contracts every engine must pass (test scope only)</td><td>JUnit 6.1.3</td></tr>
-    <tr><td nowrap>freeway-logging-testkit</td><td>Cross-JVM proof of Logback takeover, JUL isolation and default exclusion (test scope only, not published)</td><td><a href="https://logback.qos.ch">Logback</a> 1.6.8</td></tr>
   </tbody>
 </table>
 
 HTTP/DB adapters are leaf nodes. Fleet is a first-party client/server pair
 (`server -> protocol`, with the client in server tests only).
 
-The benchmark suite and the registry demo are **consumers**, not part of the
-extension module set. They stay in the Maven reactor for CI and local runs:
+#### Test infrastructure
+
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="260" nowrap>Module</th>
+      <th align="left" nowrap>Purpose</th>
+      <th align="left" nowrap>Dependency</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td nowrap>freeway-http-adapter-testkit</td><td>Shared fixtures and contracts every engine must pass; published test-support API</td><td>JUnit 6.1.3</td></tr>
+    <tr><td nowrap>freeway-logging-testkit</td><td>Cross-JVM proof of Logback takeover, JUL isolation and default exclusion; test-only, not published</td><td><a href="https://logback.qos.ch">Logback</a> 1.6.8</td></tr>
+  </tbody>
+</table>
+
+#### Standalone consumers
+
+The benchmark suite and the registry demo are consumers, not part of the
+extension module set or the Maven reactor:
 
 | Directory | Purpose |
 |---|---|
-| `benchmark` | Standalone JMH comparison suite and `bench` CLI; depends on both engine adapters, not in the reactor, not published |
-| `demo/registry-server` | Standalone Fleet registry demo, not in the reactor, not published |
+| `benchmark` | Standalone JMH comparison suite and `bench` CLI; depends on both engine adapters, not published |
+| `demo/registry-server` | Standalone Fleet registry demo, not published |
 
 `benchmark`'s robaho dependency is runtime-only: it supplies the
 `robaho-native` comparison engine through the JDK `HttpServer` SPI and is absent

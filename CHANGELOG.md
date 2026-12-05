@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.1 - unreleased
+## 2.0.3 - unreleased
 
 ### Added
 
@@ -23,19 +23,22 @@
 
 ### Changed
 
-- **Dependency updates**: Undertow 2.4.4.Final, Jetty 12.1.14, Kafka Clients
-  4.4.0, SQLite JDBC 3.54.1.0, H2 2.5.252, SLF4J 2.0.20, Logback 1.6.8 (testkit),
-  Spotless 3.12.0, Maven Surefire 3.6.1 (demo), and
-  `dependency-review-action` 5.0.1.
+- **Dependency updates**: slf4j-api 2.0.20 (#23, `1341be5`), Kafka Clients
+  4.4.0 (#25, `839ae25`), SQLite JDBC 3.54.1.0 (#30, `c21c708`), Spotless
+  3.12.0 (#32, `fbbb22d`), Maven Surefire 3.6.1 (#33, `f1cf95a`), Undertow
+  2.4.4.Final (#24, `c79c463`), Logback 1.6.8 (#34, `e82bf35`),
+  dependency-review-action 5.0.1 (#43, `60705f1`), Jetty 12.1.14 (#26,
+  `ccae413`), H2 2.5.252 (#22, `4471cf2`). central-publishing 0.12.0 was
+  already on main, so #29 was closed.
 - **Adapters follow the core membership vocabulary**: Fleet and Consul now
   compose with `MemberModule`, `MemberHook` and `MemberReadiness`, and read the
   member identity/lifecycle keys under `freeway.cloud.member.*` (the
   `freeway.cloud.registry.type` backend declaration is unchanged).
 - **Consul docs and tests** now describe the core lifecycle rather than the
   removed registration-package names; the local-backend assumption is gone.
-- **Build trains**: the parent version and `freeway.version` move to `2.0.1`,
-  matching the core release and inheriting the `f2` / `F2` configuration input
-  aliases.
+- **Build trains**: the parent version, project version and `freeway.version`
+  move to `2.0.3`, matching the core release and inheriting the `f2` / `F2`
+  configuration input aliases.
 - **Fleet write adapter is named by role**: `FleetRegistrar` → `FleetRegistry`,
   matching the `ServiceRegistry` contract and the existing `FleetDiscovery`
   read-side adapter.
@@ -48,6 +51,11 @@
   `freeway-cloud-fleet`; the adapter package is now
   `com.jujin.freeway.cloud.fleet`. The independent
   `freeway-fleet-protocol` and `freeway-fleet-server` modules keep their names.
+
+### Verification
+
+- `mvn -o verify -Dgpg.skip=true` against core 2.0.3: **303 tests,
+  0 failures** (7 skipped).
 
 ## 2.0.0 - 2026-11-16
 

@@ -51,7 +51,7 @@ main = "smoke.Main"
 version = 25
 
 [limits]
-max-depth = 5
+max-depth = 10
 
 [repos.freeway-ext]
 type = "jeno"

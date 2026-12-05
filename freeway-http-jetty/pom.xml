@@ -7,7 +7,7 @@
     <parent>
         <groupId>com.jujin8.freeway</groupId>
         <artifactId>freeway-ext</artifactId>
-        <version>1.5.5</version>
+        <version>2.0.2-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -65,14 +65,6 @@
             <groupId>com.jujin8.freeway</groupId>
             <artifactId>freeway-cloud</artifactId>
             <version>${freeway.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.jujin8.freeway</groupId>
-            <artifactId>freeway-http</artifactId>
-            <version>${freeway.version}</version>
-            <type>test-jar</type>
-            <classifier>tests</classifier>
             <scope>test</scope>
         </dependency>
         <dependency>

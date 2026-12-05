@@ -1,8 +1,10 @@
 # Maven
 target/
+dependency-reduced-pom.xml
 
 # IDE
 .idea/
+.openidea/
 *.iml
 .vscode/
 

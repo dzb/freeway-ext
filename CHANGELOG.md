@@ -23,10 +23,12 @@
 
 ### Changed
 
-- **Benchmark moved to the consumer tree**: `freeway-benchmark` is now
-  `benchmark`, alongside `demo/registry-server`. It remains a Maven reactor
-  module but is not part of the extension composition, the Jeno build or the
-  published artifacts; the artifactId is unchanged.
+- **Benchmark moved out of the reactor**: `freeway-benchmark` is now a
+  standalone `benchmark/` consumer with its own POM and explicit dependency
+  versions. It is no longer a Maven reactor module, part of the extension
+  composition, the Jeno build or the published artifacts; the artifactId is
+  unchanged. Build it after installing core and this reactor:
+  `mvn -f benchmark/pom.xml verify`.
 - **Dependency updates**: slf4j-api 2.0.20 (#23, `1341be5`), Kafka Clients
   4.4.0 (#25, `839ae25`), SQLite JDBC 3.54.1.0 (#30, `c21c708`), Spotless
   3.12.0 (#32, `fbbb22d`), Maven Surefire 3.6.1 (#33, `f1cf95a`), Undertow
@@ -65,8 +67,9 @@
 
 ### Verification
 
-- `mvn -o verify -Dgpg.skip=true` against core 2.0.3: **303 tests,
-  0 failures** (7 skipped).
+- `mvn -o verify -Dgpg.skip=true` on the 11-module reactor against core 2.0.3:
+  **262 tests, 0 failures** (7 skipped).
+- Standalone `mvn -f benchmark/pom.xml verify`: **41 tests, 0 failures**.
 - Jeno 0.3.9 cascade (`./build.sh`, 11 modules): **250 tests, 0 failures**
   (7 skipped).
 

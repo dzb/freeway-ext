@@ -35,8 +35,11 @@ jobs:
         run: git clone --depth 1 https://github.com/dzb/freeway.git freeway-core
       - name: Install core snapshot
         run: mvn -B -ntp -f freeway-core/pom.xml -DskipTests -Dgpg.skip=true install
-      - name: Build and test
-        run: mvn -B -ntp verify -Dgpg.skip=true
+      - name: Build, test and install
+        run: mvn -B -ntp install -Dgpg.skip=true
+      # The benchmark is a standalone consumer, not a reactor module.
+      - name: Build the standalone benchmark
+        run: mvn -B -ntp -f benchmark/pom.xml verify -Dgpg.skip=true
 
   jeno:
     name: adapters (JDK 25, Jeno)

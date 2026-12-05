@@ -67,12 +67,14 @@ HTTP/DB adapters are leaf nodes. Fleet is a first-party client/server pair
 #### Standalone consumers
 
 The benchmark suite and the registry demo are consumers, not part of the
-extension module set or the Maven reactor:
+extension module set or the Maven reactor. `build.sh` builds them with Jeno
+after the adapters; their standalone Maven POMs remain for independent
+verification:
 
 | Directory | Purpose |
 |---|---|
-| `benchmark` | Standalone JMH comparison suite and `bench` CLI; depends on both engine adapters, not published |
-| `demo/registry-server` | Standalone Fleet registry demo, not published |
+| `benchmark` | JMH comparison suite and `bench` CLI; built by `build.sh`, also has a standalone Maven POM |
+| `demo/registry-server` | Fleet registry demo; built by `build.sh`, also has a standalone Maven POM |
 
 `benchmark`'s robaho dependency is runtime-only: it supplies the
 `robaho-native` comparison engine through the JDK `HttpServer` SPI and is absent
@@ -263,13 +265,13 @@ artifact has been deployed, so a `2.0.x` coordinate does not resolve yet.
 
 ### Build
 
-Requires JDK 25+ and Jeno 0.3.9. Build Freeway core first, then this repository:
+Requires JDK 25+ and Jeno 0.3.12. Build Freeway core first, then this repository:
 
 ```bash
 # From a Freeway core checkout (Jeno)
 cd ../freeway && ./build.sh
 
-# From this checkout (Jeno, 11 modules)
+# From this checkout (Jeno: 11 modules + 2 consumers)
 ./build.sh
 ```
 

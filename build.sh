@@ -49,7 +49,7 @@ build_module() {
 }
 
 echo "========================================="
-echo " Jeno building freeway-ext — 11 modules"
+echo " Jeno building freeway-ext — 11 modules + 2 consumers"
 echo "========================================="
 
 build_module freeway-fleet-protocol
@@ -64,7 +64,20 @@ build_module freeway-db-hikari
 build_module freeway-cloud-fleet
 build_module freeway-fleet-server
 
+build_consumer() {
+    local consumer=$1
+    echo -e "\n${YELLOW}==== $consumer (consumer) ====${NC}"
+    (cd "$EXT/$consumer" && "$JENO" lock)
+    (cd "$EXT/$consumer" && "$JENO" build)
+    (cd "$EXT/$consumer" && "$JENO" test) > "$LOGS/$(basename "$consumer").log" 2>&1
+    grep -aE "tests:" "$LOGS/$(basename "$consumer").log" | tail -1 || echo "  (no tests)"
+    echo -e "${GREEN}==== $consumer done ====${NC}"
+}
+
+build_consumer benchmark
+build_consumer demo/registry-server
+
 echo ""
 echo "========================================="
-echo -e " Jeno build complete: ${GREEN}11/11 modules green${NC}"
+echo -e " Jeno build complete: ${GREEN}11/11 modules + 2 consumers green${NC}"
 echo "========================================="

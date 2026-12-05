@@ -1,0 +1,21 @@
+[project]
+name = "registry-server"
+version = "1.0-SNAPSHOT"
+# migrated from Maven groupId com.freeway.demo
+
+[java]
+version = 25
+
+[repos.cascade]
+type = "jeno"
+url = "../../vendor"
+
+[limits]
+max-depth = 8
+
+[deps]
+    "freeway-ioc" = "cascade:2.0.3"
+    "freeway-boot" = "cascade:2.0.3"
+    "freeway-http" = "cascade:2.0.3"
+    "freeway-cloud" = "cascade:2.0.3"
+    "freeway-fleet-server" = "cascade:2.0.3"

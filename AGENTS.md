@@ -15,12 +15,12 @@ repository — [AGENTS.md](https://github.com/dzb/freeway/blob/main/AGENTS.md) a
 
 ## Build
 
-Requires JDK 25+ and **Jeno 0.3.9+**. Jeno is the primary build; the Maven
+Requires JDK 25+ and **Jeno 0.3.12+**. Jeno is the primary build; the Maven
 reactor remains the compatibility and release build. Core must be built first:
 
 ```bash
 cd ../freeway && ./build.sh                 # core: 7 Jeno modules into core/vendor
-cd ../freeway-ext && ./build.sh             # adapters: 11 Jeno modules (consumers are standalone Maven)
+cd ../freeway-ext && ./build.sh             # 11 modules + benchmark/demo consumers
 ```
 
 `build.sh` copies core's `vendor/` into this repository's `vendor/` (a
@@ -48,9 +48,9 @@ mvn -f benchmark/pom.xml verify
 mvn -f demo/registry-server/pom.xml verify
 ```
 
-CI (GitHub Actions) runs both build paths: the Jeno cascade after building core,
-and the Maven loop (install the 11-module reactor, then verify the standalone
-benchmark and demo). It clones core `main`, installs that snapshot, and builds
+CI (GitHub Actions) runs both build paths: the Jeno cascade after building core
+(11 modules and the two consumers), and the Maven loop (install the 11-module
+reactor, then verify the standalone benchmark and demo). It clones core `main`, installs that snapshot, and builds
 against it, so an adapter left behind by a core change fails against the core
 it will actually consume. CI is verification-only: it never signs or deploys.
 Release is manual ([docs/release.md](docs/release.md)); the signing key and
@@ -109,8 +109,10 @@ the client only in server tests).
 | `benchmark` | JMH comparison suite and the `bench` CLI; standalone, not in the reactor, not published |
 | `demo/registry-server` | Standalone Fleet registry demo; not in the reactor, not published |
 
-Neither consumer is in the Jeno build. Build them after installing core and the
-11-module reactor with `mvn -f benchmark/pom.xml verify` and
+Both consumers carry `jeno.toml` / `jeno.lock` and run at the end of `build.sh`
+after the adapters; neither is in the reactor or published. Their standalone
+Maven POMs remain for independent verification:
+`mvn -f benchmark/pom.xml verify` and
 `mvn -f demo/registry-server/pom.xml verify`.
 
 ## Naming

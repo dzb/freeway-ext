@@ -52,6 +52,8 @@ jobs:
           java-version: "25"
       - name: Install Jeno
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq minisign
           curl -fsSL https://github.com/dzb/jeno-cargo/releases/download/v0.3.9/install.sh -o /tmp/install-jeno.sh
           bash /tmp/install-jeno.sh
           "$HOME/.jeno/bin/jeno" --version

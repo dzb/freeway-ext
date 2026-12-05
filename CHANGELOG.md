@@ -52,17 +52,18 @@
   `com.jujin.freeway.cloud.fleet`. The independent
   `freeway-fleet-protocol` and `freeway-fleet-server` modules keep their names.
 
-- **Jeno build for the adapter reactor**: all 12 library modules now carry
+- **Jeno build for the adapter reactor**: all 11 non-benchmark library modules now carry
   `jeno.toml` / `jeno.lock`, with `build.sh` locking, building, testing and
-  publishing them in dependency order. The Maven POM stays the compatibility
-  and release build. The Jeno build requires 0.3.9 or newer; `vendor/` and
+  publishing them in dependency order. `freeway-benchmark` stays Maven-only
+  because JMH's annotation processor is not supported on the Jeno test path.
+  The Maven POM stays the compatibility and release build. The Jeno build requires 0.3.9 or newer; `vendor/` and
   `build-logs/` stay local.
 
 ### Verification
 
 - `mvn -o verify -Dgpg.skip=true` against core 2.0.3: **303 tests,
   0 failures** (7 skipped).
-- Jeno 0.3.9 cascade (`./build.sh`, 12 modules): **291 tests, 0 failures**
+- Jeno 0.3.9 cascade (`./build.sh`, 11 modules): **250 tests, 0 failures**
   (7 skipped).
 
 ## 2.0.0 - 2026-11-16

@@ -241,7 +241,7 @@ Requires JDK 25+ and Jeno 0.3.9. Build Freeway core first, then this repository:
 # From a Freeway core checkout (Jeno)
 cd ../freeway && ./build.sh
 
-# From this checkout (Jeno, 12 modules)
+# From this checkout (Jeno, 11 modules)
 ./build.sh
 ```
 

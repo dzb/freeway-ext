@@ -49,7 +49,7 @@ build_module() {
 }
 
 echo "========================================="
-echo " Jeno building freeway-ext — 12 modules"
+echo " Jeno building freeway-ext — 11 modules"
 echo "========================================="
 
 build_module freeway-fleet-protocol
@@ -63,9 +63,8 @@ build_module freeway-cloud-k8s
 build_module freeway-db-hikari
 build_module freeway-cloud-fleet
 build_module freeway-fleet-server
-build_module freeway-benchmark
 
 echo ""
 echo "========================================="
-echo -e " Jeno build complete: ${GREEN}12/12 modules green${NC}"
+echo -e " Jeno build complete: ${GREEN}11/11 modules green${NC}"
 echo "========================================="

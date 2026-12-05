@@ -20,7 +20,7 @@ reactor remains the compatibility and release build. Core must be built first:
 
 ```bash
 cd ../freeway && ./build.sh                 # core: 7 Jeno modules into core/vendor
-cd ../freeway-ext && ./build.sh             # adapters: 12 Jeno modules
+cd ../freeway-ext && ./build.sh             # adapters: 11 Jeno modules (benchmark stays Maven)
 ```
 
 `build.sh` copies core's `vendor/` into this repository's `vendor/` (a

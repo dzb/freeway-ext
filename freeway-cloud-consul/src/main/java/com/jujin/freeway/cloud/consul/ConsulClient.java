@@ -1,6 +1,6 @@
 package com.jujin.freeway.cloud.consul;
 
-import com.jujin.freeway.cloud.discovery.Endpoint;
+import com.jujin.freeway.cloud.discovery.ServiceEndpoint;
 import com.jujin.freeway.cloud.discovery.ServiceInstance;
 import com.jujin.freeway.commons.json.JsonArray;
 import com.jujin.freeway.commons.json.JsonObject;
@@ -31,8 +31,8 @@ import org.slf4j.LoggerFactory;
  * data model, and this is not that.
  *
  * <p><b>Bookkeeping keys.</b> Consul's service model is {@code Address} + {@code Port} + a flat
- * string {@code Meta} map; freeway's {@link Endpoint} also carries {@code scheme} and {@code
- * basePath}, and {@code CloudHttpClientDefault} renders the outbound URL from all four ({@code
+ * string {@code Meta} map; freeway's {@link ServiceEndpoint} also carries {@code scheme} and {@code
+ * basePath}, and {@code RpcHttpClientDefault} renders the outbound URL from all four ({@code
  * endpoint().uri() + request.path()}). Dropping the two extra fields would silently mis-call an
  * https service or a path-prefixed one, so they travel in {@code Meta} under reserved {@code
  * freeway-*} keys — which also keeps them from colliding with the application's own metadata,
@@ -57,11 +57,11 @@ final class ConsulClient {
   private static final String META_SCHEME = "freeway-scheme";
   private static final String META_BASE_PATH = "freeway-base-path";
 
-  private final ConsulWiring wiring;
+  private final ConsulOptions options;
   private final HttpClient http;
 
-  public ConsulClient(ConsulWiring wiring) {
-    this.wiring = Objects.requireNonNull(wiring, "wiring");
+  public ConsulClient(ConsulOptions options) {
+    this.options = Objects.requireNonNull(options, "options");
     this.http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
   }
 
@@ -74,7 +74,7 @@ final class ConsulClient {
    * Registers (or re-registers) the instance with the probe state the caller can already name: a
    * warming instance registers with a critical check, so it is in Consul but not in the
    * passing-only discovery result — the one-write ordering {@code
-   * ServiceRegistry.register(instance, Health)} exists for.
+   * ServiceRegistry.register(instance, ServiceHealth)} exists for.
    */
   public void register(ServiceInstance instance, boolean ready) {
     Objects.requireNonNull(instance, "instance");
@@ -83,7 +83,7 @@ final class ConsulClient {
             // Explicit, or Consul derives the check id as "service:{serviceID}"
             // and renew (which passes the service id) would miss it.
             .put("CheckID", consulId(instance))
-            .put("TTL", wiring.ttl().toSeconds() + "s")
+            .put("TTL", options.ttl().toSeconds() + "s")
             // A TTL check starts critical, so a ready instance registers passing
             // and is discoverable immediately (without it: up to a full renew
             // interval of blackout on every restart). A warming one stays
@@ -98,7 +98,7 @@ final class ConsulClient {
             .put("Port", instance.endpoint().port())
             .put("Meta", meta(instance))
             .put("Check", check);
-    send("PUT", "/v1/agent/service/register", JsonUtils.stringify(body));
+    send("PUT", "/v1/agent/service/register", JsonUtils.toJson(body));
   }
 
   /**
@@ -217,8 +217,8 @@ final class ConsulClient {
               ? consulId.substring(prefix.length())
               : consulId;
     }
-    Endpoint endpoint =
-        Endpoint.of(
+    ServiceEndpoint endpoint =
+        ServiceEndpoint.of(
             scheme == null || scheme.isBlank() ? "http" : scheme,
             address,
             port,
@@ -296,9 +296,9 @@ final class ConsulClient {
 
   private HttpResponse<String> exchange(String method, String path, String body) {
     HttpRequest.Builder builder =
-        HttpRequest.newBuilder().uri(URI.create(wiring.baseUri() + path)).timeout(TIMEOUT);
-    if (wiring.hasToken()) {
-      builder.header(TOKEN_HEADER, wiring.token());
+        HttpRequest.newBuilder().uri(URI.create(options.baseUri() + path)).timeout(TIMEOUT);
+    if (options.hasToken()) {
+      builder.header(TOKEN_HEADER, options.token());
     }
     if (body == null) {
       builder.method(method, HttpRequest.BodyPublishers.noBody());

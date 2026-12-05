@@ -1,0 +1,13 @@
+[project]
+name = "freeway-mq-kafka"
+version = "2.0.3"
+
+[java]
+version = 25
+
+[deps]
+"org.slf4j:slf4j-api" = "2.0.20"
+"freeway-ioc" = "2.0.3"
+"freeway-cloud" = "2.0.3"
+"org.apache.kafka:kafka-clients" = "4.4.0"
+"freeway-commons" = "2.0.3"

@@ -1,0 +1,16 @@
+[project]
+name = "freeway-fleet-server"
+version = "2.0.3"
+
+[java]
+version = 25
+
+[deps]
+"freeway-commons" = "2.0.3"
+"freeway-ioc" = "2.0.3"
+"freeway-http" = "2.0.3"
+"freeway-cloud" = "2.0.3"
+"freeway-fleet-protocol" = "2.0.3"
+"org.slf4j:slf4j-api" = "2.0.20"
+"com.h2database:h2" = "2.5.252"
+"freeway-boot" = "2.0.3"

@@ -1,0 +1,21 @@
+[project]
+name = "freeway-http-jetty"
+version = "2.0.3"
+
+[java]
+version = 25
+
+[deps]
+"freeway-ioc" = "2.0.3"
+"freeway-http" = "2.0.3"
+"freeway-commons" = "2.0.3"
+"org.eclipse.jetty:jetty-util" = "12.1.14"
+"org.eclipse.jetty:jetty-io" = "12.1.14"
+"org.eclipse.jetty:jetty-http" = "12.1.14"
+"org.eclipse.jetty.websocket:jetty-websocket-jetty-api" = "12.1.14"
+"org.eclipse.jetty:jetty-server" = "12.1.14"
+"org.eclipse.jetty.websocket:jetty-websocket-jetty-server" = "12.1.14"
+"org.eclipse.jetty.http2:jetty-http2-server" = "12.1.14"
+"org.eclipse.jetty:jetty-alpn-server" = "12.1.14"
+"org.eclipse.jetty:jetty-alpn-java-server" = "12.1.14"
+"org.slf4j:slf4j-api" = "2.0.20"

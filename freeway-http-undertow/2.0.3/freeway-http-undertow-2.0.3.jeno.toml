@@ -1,0 +1,14 @@
+[project]
+name = "freeway-http-undertow"
+version = "2.0.3"
+
+[java]
+version = 25
+
+[deps]
+"freeway-ioc" = "2.0.3"
+"freeway-http" = "2.0.3"
+"freeway-commons" = "2.0.3"
+"io.undertow:undertow-core" = "2.4.4.Final"
+"org.jboss.xnio:xnio-api" = "3.8.16.Final"
+"org.slf4j:slf4j-api" = "2.0.20"

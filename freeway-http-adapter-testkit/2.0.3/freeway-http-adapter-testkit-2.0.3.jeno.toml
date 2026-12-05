@@ -1,0 +1,13 @@
+[project]
+name = "freeway-http-adapter-testkit"
+version = "2.0.3"
+
+[java]
+version = 25
+
+[deps]
+"freeway-commons" = "2.0.3"
+"freeway-ioc" = "2.0.3"
+"freeway-http" = "2.0.3"
+"freeway-cloud" = "2.0.3"
+"org.junit.jupiter:junit-jupiter-api" = "6.1.3"

@@ -1,0 +1,17 @@
+[project]
+name = "freeway-cloud-k8s"
+version = "2.0.3"
+
+[java]
+version = 25
+
+[deps]
+"freeway-ioc" = "2.0.3"
+"freeway-cloud" = "2.0.3"
+"io.fabric8:kubernetes-client-api" = "8.0.0"
+"io.fabric8:kubernetes-model-core" = "8.0.0"
+"io.fabric8:kubernetes-model-common" = "8.0.0"
+"io.fabric8:kubernetes-model-discovery" = "8.0.0"
+"io.fabric8:kubernetes-client" = "8.0.0"
+"io.fabric8:kubernetes-httpclient-jdk" = "8.0.0"
+"org.slf4j:slf4j-api" = "2.0.20"

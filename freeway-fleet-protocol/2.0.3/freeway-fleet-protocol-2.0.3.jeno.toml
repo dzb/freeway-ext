@@ -1,0 +1,9 @@
+[project]
+name = "freeway-fleet-protocol"
+version = "2.0.3"
+
+[java]
+version = 25
+
+[deps]
+"freeway-commons" = "2.0.3"

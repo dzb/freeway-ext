@@ -3,6 +3,7 @@ package com.jujin.freeway.fleet.server;
 import com.jujin.freeway.fleet.FleetProtocol;
 import com.jujin.freeway.http.HttpExchange;
 import com.jujin.freeway.http.HttpStatus;
+import com.jujin.freeway.http.route.PathPattern;
 import com.jujin.freeway.http.route.RouteHandler;
 import com.jujin.freeway.ioc.symbol.SymbolSource;
 import java.io.IOException;
@@ -34,7 +35,7 @@ final class FleetAdminHandler implements RouteHandler {
       ctx.sendText(HttpStatus.METHOD_NOT_ALLOWED, "");
       return;
     }
-    if (ctx.path().endsWith("/overview")) {
+    if (PathPattern.normalize(ctx.path()).endsWith("/overview")) {
       overview(ctx);
     } else {
       instances(ctx);

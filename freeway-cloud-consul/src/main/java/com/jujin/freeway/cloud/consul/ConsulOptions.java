@@ -1,5 +1,6 @@
 package com.jujin.freeway.cloud.consul;
 
+import com.jujin.freeway.cloud.discovery.ServiceEndpoint;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -84,6 +85,6 @@ record ConsulOptions(
 
   /** The agent's base URI, no trailing slash. */
   public String baseUri() {
-    return scheme + "://" + agentHost + ":" + agentPort;
+    return ServiceEndpoint.of(scheme, agentHost, agentPort).uri().toString();
   }
 }

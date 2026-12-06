@@ -44,6 +44,14 @@ class FleetNodesTest {
   }
 
   @Test
+  void repeatedEndpointsCannotProvideIndependentAcknowledgments() {
+    List<URI> repeated = List.of(URI.create("http://FLEET"), URI.create("http://fleet:80/"));
+    assertEquals(1, new FleetNodes(repeated, "", Duration.ZERO).addresses().size());
+    assertThrows(
+        IllegalArgumentException.class, () -> new FleetNodes(repeated, "", Duration.ZERO, 2));
+  }
+
+  @Test
   void minSuccessesMustFitTheNodeCount() {
     List<URI> two = List.of(URI.create("http://a:1"), URI.create("http://b:2"));
     assertEquals(2, new FleetNodes(two, "", Duration.ZERO, 2).minSuccesses());

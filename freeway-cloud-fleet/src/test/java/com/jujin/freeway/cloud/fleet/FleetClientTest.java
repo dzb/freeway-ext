@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.jujin.freeway.cloud.discovery.ServiceEndpoint;
+import com.jujin.freeway.cloud.discovery.ServiceHealth;
 import com.jujin.freeway.cloud.discovery.ServiceInstance;
 import com.jujin.freeway.cloud.observe.MetricsDefault;
 import com.jujin.freeway.fleet.FleetProtocol;
@@ -189,8 +190,7 @@ class FleetClientTest {
     second.instancesBody =
         "[{\"serviceId\":\"svc\",\"instanceId\":\"a\","
             + "\"endpoint\":{\"scheme\":\"http\",\"host\":\"10.0.0.1\",\"port\":1,\"basePath\":\"\"},"
-            + "\"metadata\":{}},"
-            + "{\"serviceId\":\"svc\",\"instanceId\":\"b\","
+            + "\"metadata\":{}},{\"serviceId\":\"svc\",\"instanceId\":\"b\","
             + "\"endpoint\":{\"scheme\":\"http\",\"host\":\"10.0.0.2\",\"port\":2,\"basePath\":\"\"},"
             + "\"metadata\":{}}]";
     FleetClient client = client(first, second);
@@ -248,6 +248,41 @@ class FleetClientTest {
         1,
         restarted.registrations.size(),
         "re-registration is the caller's decision, not a hidden second write");
+  }
+
+  @Test
+  void temporaryFailuresDoNotReportALostLease() throws Exception {
+    StubNode first = stub();
+    StubNode second = stub();
+    first.renewStatus = 503;
+    second.renewStatus = 500;
+    try (FleetClient client = client(first, second)) {
+      org.junit.jupiter.api.Assertions.assertThrows(
+          IllegalStateException.class, () -> client.renew("svc", "i1"));
+      second.renewStatus = 200;
+      assertTrue(client.renew("svc", "i1"));
+      first.renewStatus = 404;
+      assertFalse(client.renew("svc", "i1"));
+    }
+  }
+
+  @Test
+  void heartbeatsCarryReadinessForTheRequestedMember() throws Exception {
+    StubNode node = stub();
+    ServiceInstance first = instance("same-id");
+    ServiceInstance other = ServiceInstance.of("other", first.instanceId(), first.endpoint());
+    try (FleetClient client = client(node)) {
+      client.register(first, ServiceHealth.starting());
+      client.register(other);
+      client.renew(first.serviceId(), first.instanceId());
+      assertEquals("{\"ready\":false}", node.lastBody);
+      client.markReady(first, true);
+      client.markReady(other, false);
+      client.renew(first.serviceId(), first.instanceId());
+      assertEquals("{\"ready\":true}", node.lastBody);
+      client.renew(other.serviceId(), other.instanceId());
+      assertEquals("{\"ready\":false}", node.lastBody);
+    }
   }
 
   @Test
@@ -338,6 +373,7 @@ class FleetClientTest {
     private final HttpServer server;
     private final int port;
     private final List<ServiceInstance> registrations = new CopyOnWriteArrayList<>();
+    private volatile String lastBody = "";
     private volatile String lastToken = "";
     private volatile String lastProto = "";
     private volatile String lastPath = "";
@@ -359,6 +395,7 @@ class FleetClientTest {
             String path = exchange.getRequestURI().getPath();
             lastPath = path;
             byte[] body = exchange.getRequestBody().readAllBytes();
+            lastBody = new String(body, StandardCharsets.UTF_8);
             CountDownLatch currentEntered = entered;
             if (currentEntered != null) {
               currentEntered.countDown();

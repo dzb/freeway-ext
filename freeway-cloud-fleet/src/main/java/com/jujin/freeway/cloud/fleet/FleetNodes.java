@@ -6,7 +6,9 @@ import com.jujin.freeway.ioc.symbol.SymbolSpec;
 import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -38,9 +40,15 @@ record FleetNodes(List<URI> addresses, String token, Duration timeout, int minSu
       throw new IllegalArgumentException(
           FleetModule.ConfigKeys.NODES + " is empty — the backend has no registry to talk to");
     }
+    Map<URI, URI> distinct = new LinkedHashMap<>();
     for (URI address : addresses) {
       validateNode(address);
+      int defaultPort = "https".equalsIgnoreCase(address.getScheme()) ? 443 : 80;
+      int port = address.getPort() == -1 ? defaultPort : address.getPort();
+      URI authority = URI.create(address.getScheme() + "://" + address.getHost() + ":" + port);
+      distinct.putIfAbsent(authority, address);
     }
+    addresses = List.copyOf(distinct.values());
     if (minSuccesses < 1 || minSuccesses > addresses.size()) {
       throw new IllegalArgumentException(
           FleetModule.ConfigKeys.FANOUT_MIN_SUCCESSES
@@ -62,7 +70,7 @@ record FleetNodes(List<URI> addresses, String token, Duration timeout, int minSu
     if (node == null) {
       throw new IllegalArgumentException(FleetModule.ConfigKeys.NODES + " contains a null node");
     }
-    if (!"http".equals(node.getScheme()) && !"https".equals(node.getScheme())) {
+    if (!"http".equalsIgnoreCase(node.getScheme()) && !"https".equalsIgnoreCase(node.getScheme())) {
       throw new IllegalArgumentException(
           FleetModule.ConfigKeys.NODES + " entry must be http(s): " + node);
     }

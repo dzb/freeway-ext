@@ -15,7 +15,7 @@ Consul, Kubernetes, Hikari, and the two testkits) now carry
 `jeno.toml`/`jeno.lock`. `build.sh` seeds `vendor/` from a core checkout,
 locks, builds, tests and publishes the adapters in dependency order, then
 builds the `benchmark` and `demo/registry-server` consumers with Jeno as well.
-Maven remains the compatibility and release build; every module keeps its POM.
+Maven remains the compatibility build; every module keeps its POM, but ext releases are Jeno-only.
 
 ### Dependency baseline
 

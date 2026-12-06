@@ -30,6 +30,12 @@
     <properties>
         <freeway.version>2.0.3</freeway.version>
 
+        <!-- Ext is published as a Jeno repository only (GitHub Pages plus an
+             offline tarball); Maven is the compatibility build. Keep deploy and
+             signing disabled so a stray `mvn deploy` cannot reach Central. -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <gpg.skip>true</gpg.skip>
+
         <!-- Third-party dependency versions, centralized here so all modules
              stay in sync. -->
         <undertow.version>2.4.4.Final</undertow.version>
@@ -257,30 +263,34 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Inherited from freeway-parent, but disabled here: ext is not
+                 published to Maven Central. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-gpg-plugin</artifactId>
-                <version>3.2.8</version>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
                 <executions>
                     <execution>
                         <id>sign-artifacts</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>sign</goal>
-                        </goals>
+                        <phase>none</phase>
                     </execution>
                 </executions>
             </plugin>
             <plugin>
                 <groupId>org.sonatype.central</groupId>
                 <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.12.0</version>
                 <extensions>true</extensions>
                 <configuration>
-                    <publishingServerId>central</publishingServerId>
-                    <ignorePublishedComponents>true</ignorePublishedComponents>
-                    <autoPublish>false</autoPublish>
+                    <skipPublishing>true</skipPublishing>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>injected-central-publishing</id>
+                        <phase>none</phase>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -16,7 +16,7 @@ repository — [AGENTS.md](https://github.com/dzb/freeway/blob/main/AGENTS.md) a
 ## Build
 
 Requires JDK 25+ and **Jeno 0.3.12+**. Jeno is the primary build; the Maven
-reactor remains the compatibility and release build. Core must be built first:
+reactor remains the compatibility build. Core must be built first:
 
 ```bash
 cd ../freeway && ./build.sh                 # core: 7 Jeno modules into core/vendor
@@ -53,16 +53,17 @@ CI (GitHub Actions) runs both build paths: the Jeno cascade after building core
 reactor, then verify the standalone benchmark and demo). It clones core `main`, installs that snapshot, and builds
 against it, so an adapter left behind by a core change fails against the core
 it will actually consume. CI is verification-only: it never signs or deploys.
-Release is manual ([docs/release.md](docs/release.md)); the signing key and
-Central credentials stay on the machine that runs it.
+Ext releases are Jeno repositories only ([docs/release.md](docs/release.md));
+the tag workflow publishes `gh-pages`, smoke-consumes it and creates the
+GitHub release. Maven Central publishing is disabled in the reactor POM.
 
 - **The format gate is not in the test lifecycle**: `spotless:check` is bound to
   `verify` (google-java-format, which also removes unused imports), so run it explicitly
   before committing.
-- **CI's Maven job is `mvn -B -ntp install -Dgpg.skip=true`, then
+- **CI's Maven job is `mvn -B -ntp install`, then
   `mvn -f benchmark/pom.xml verify` and `mvn -f demo/registry-server/pom.xml verify`.**
-  The install resolves the GPG plugin even when signing is skipped, so it is not the
-  offline loop; use `mvn -o test` plus `mvn -o spotless:check` when there is no network.
+  Signing and Central publishing are disabled in the reactor POM; use
+  `mvn -o test` plus `mvn -o spotless:check` when there is no network.
 - **Never run two builds over the same modules at once** — they share `target/`, and an
   incremental compile keeps the previous class, which turns an ABI break green.
 - **A core change is verified only by a `clean` build here**: when core changes but ext
@@ -141,9 +142,9 @@ Maven POMs remain for independent verification:
   — a shared abstraction that then needs per-engine fixes misrepresents the engines (see
   `docs/audits/structure-consistency-1.5.2.md` §6).
 - The reactor parent POM (the 11 modules) inherits its build plugins from
-  `freeway-parent` (compiler 25, surefire, source, javadoc, GPG signing, Central
-  publishing) and pins core versions through `<freeway.version>` in
-  `dependencyManagement`. The standalone `benchmark/` and `demo/registry-server/`
+  `freeway-parent` (compiler 25, surefire, source, javadoc), disables the
+  inherited GPG and Central publishing plugins, and pins core versions through
+  `<freeway.version>` in `dependencyManagement`. The standalone `benchmark/` and `demo/registry-server/`
   POMs carry their own explicit versions.
 
 ## Testing

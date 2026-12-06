@@ -252,16 +252,24 @@ accepts it.
 ### Install
 
 Every module here builds against the core version pinned in `<freeway.version>`.
-Maven Central carries the `1.5.7` line: the 2.0 tags exist on GitHub, but no 2.0
-artifact has been deployed, so a `2.0.x` coordinate does not resolve yet.
+Ext releases are **Jeno repositories only**: Maven Central carries the
+historical `1.5.7` line and has no 2.x ext artifacts. Consume a release with:
 
-```xml
-<dependency>
-    <groupId>com.jujin8.freeway</groupId>
-    <artifactId>freeway-http-undertow</artifactId>
-    <version>1.5.7</version>
-</dependency>
+```toml
+[limits]
+max-depth = 10
+
+[repos.freeway-ext]
+type = "jeno"
+url = "https://dzb.github.io/freeway-ext/"
+
+[deps]
+"freeway-http-undertow" = "freeway-ext:2.0.3"
 ```
+
+The repository is self-contained: it also carries the matching core artifacts.
+For an offline mirror, download `freeway-ext-repo-2.0.3.tar.gz` from the
+release, extract it, and point the same repository at the directory.
 
 ### Build
 
@@ -275,7 +283,7 @@ cd ../freeway && ./build.sh
 ./build.sh
 ```
 
-The Maven reactor remains the compatibility and release build:
+The Maven reactor remains the compatibility build:
 
 ```bash
 # From a Freeway core checkout
@@ -296,7 +304,7 @@ mvn -f demo/registry-server/pom.xml verify
 mvn spotless:check
 ```
 
-CI runs both the Jeno cascade and `mvn -B -ntp verify -Dgpg.skip=true`.
+CI runs both the Jeno cascade and `mvn -B -ntp verify`; signing and Maven Central deployment are disabled.
 
 ### Documentation
 

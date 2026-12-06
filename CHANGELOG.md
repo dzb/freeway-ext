@@ -23,6 +23,10 @@
 
 ### Changed
 
+- **Release channel is Jeno-only**: ext no longer publishes to Maven Central.
+  The reactor POM disables GPG signing and central-publishing
+  (`skipPublishing`), and `mvn deploy` is a no-op. Releases are the immutable
+  Jeno repository on GitHub Pages plus the offline tarball.
 - **Consumers moved out of the reactor**: `freeway-benchmark` is now a
   standalone `benchmark/` consumer with its own POM and explicit dependency
   versions, and `demo/registry-server` is standalone as well. Neither is a
@@ -63,8 +67,8 @@
 - **Jeno build for the whole ext tree**: the 11 library modules plus the
   `benchmark` and `demo/registry-server` consumers carry `jeno.toml` /
   `jeno.lock`; `build.sh` locks, builds and tests them in dependency order and
-  publishes the adapters. The Maven POMs stay the compatibility and release
-  build. Requires Jeno 0.3.12+, which runs JMH's annotation processor on the
+  publishes the adapters. The Maven POMs stay the compatibility build.
+  Requires Jeno 0.3.12+, which runs JMH's annotation processor on the
   benchmark; `vendor/` and `build-logs/` stay local.
 
 ### Verification

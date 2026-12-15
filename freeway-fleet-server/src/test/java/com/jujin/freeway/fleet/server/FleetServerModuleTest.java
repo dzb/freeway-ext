@@ -162,6 +162,11 @@ class FleetServerModuleTest {
               .POST(HttpRequest.BodyPublishers.ofString(INSTANCE)));
 
       MetricsDefault metrics = app.get(MetricsDefault.class);
+      long deadline = System.currentTimeMillis() + 2_000;
+      while (metrics.timerCount("fleet.server.request.duration") < 1
+          && System.currentTimeMillis() < deadline) {
+        Thread.sleep(10);
+      }
       assertTrue(
           metrics.counterValue("fleet.server.requests") >= 1, "every Fleet request is counted");
       assertTrue(

@@ -10,6 +10,7 @@ import com.jujin.freeway.cloud.discovery.ServiceEndpoint;
 import com.jujin.freeway.cloud.discovery.ServiceInstance;
 import com.jujin.freeway.cloud.member.MemberModule;
 import com.jujin.freeway.cloud.member.MemberModule.ConfigKeys;
+import com.jujin.freeway.cloud.identity.HttpServiceDeclaration;
 import com.jujin.freeway.http.HttpModule;
 import com.jujin.freeway.http.HttpServer;
 import java.time.Duration;
@@ -46,7 +47,7 @@ class ConsulIntegrationTest {
 
   @AfterEach
   void clearProperties() {
-    System.clearProperty(ConfigKeys.MEMBER_SERVICE_ID);
+    System.clearProperty(HttpServiceDeclaration.ConfigKeys.MEMBER_SERVICE_ID);
     System.clearProperty(ConfigKeys.MEMBER_SHUTDOWN_DRAIN);
   }
 
@@ -85,7 +86,7 @@ class ConsulIntegrationTest {
   @Test
   void theCoreLifecycleRegistersAndDeregistersThroughConsul() throws Exception {
     String serviceId = "freeway-it-" + UUID.randomUUID();
-    System.setProperty(ConfigKeys.MEMBER_SERVICE_ID, serviceId);
+    System.setProperty(HttpServiceDeclaration.ConfigKeys.MEMBER_SERVICE_ID, serviceId);
     System.setProperty(ConfigKeys.MEMBER_SHUTDOWN_DRAIN, "PT0S");
 
     try (AppRuntime app =

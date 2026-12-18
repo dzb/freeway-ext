@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.jujin.freeway.cloud.discovery.ServiceEndpoint;
 import com.jujin.freeway.cloud.discovery.ServiceInstance;
-import com.jujin.freeway.cloud.observe.MetricsDefault;
+import com.jujin.freeway.http.metrics.MetricsDefault;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 

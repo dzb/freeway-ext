@@ -18,8 +18,8 @@ LOGS="$EXT/build-logs"
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; NC='\033[0m'
 
-if [ ! -f "$CORE/vendor/freeway-commons/2.0.3/freeway-commons-2.0.3.jeno.toml" ]; then
-    echo -e "${RED}Missing core 2.0.3 in $CORE/vendor — run ../freeway/build.sh first${NC}" >&2
+if [ ! -f "$CORE/vendor/freeway-commons/2.0.5/freeway-commons-2.0.5.jeno.toml" ]; then
+    echo -e "${RED}Missing core 2.0.5 in $CORE/vendor — run ../freeway/build.sh first${NC}" >&2
     exit 1
 fi
 

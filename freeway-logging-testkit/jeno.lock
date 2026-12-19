@@ -20,11 +20,11 @@ depth = 2
 scope = "dev"
 [[artifacts]]
 id = "freeway-commons"
-version = "2.0.3"
+version = "2.0.5"
 source = "local:../vendor"
-url = "file:../vendor/freeway-commons/2.0.3/freeway-commons-2.0.3.jar"
-sha256 = "9ad66817fe69f33be422a4db46f30a2bcc926a0283473be987d457a8afcd5a66"
-meta-sha256 = "5a90a3631e9ce10bc481bdebcd4ce632af6de254d9c51fc138df0cfa5da1a917"
+url = "file:../vendor/freeway-commons/2.0.5/freeway-commons-2.0.5.jar"
+sha256 = "e0fcf04fced4aeedc172f0284ea86dad2d8d147c48b4298dd9d81fbe0aa47f9b"
+meta-sha256 = "6c7c66c4b8afd1bdcd7310591befec659b2bf0bd9c83f957f5f77c258778e7d9"
 depth = 1
 [[artifacts]]
 id = "org.slf4j:slf4j-api"

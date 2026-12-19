@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to validate (for example 2.0.3); dispatch is a dry run'
+        description: 'Version to validate (for example 2.0.5); dispatch is a dry run'
         required: true
         type: string
 
@@ -195,7 +195,7 @@ jobs:
             printf '[limits]\nmax-depth = 5\n\n'
             printf '[repos.freeway-ext]\ntype = "jeno"\nurl = "%s/"\n\n' "$PAGES"
             printf '[deps]\n"freeway-http-jetty" = "freeway-ext:%s"\n```\n\n' "$VERSION"
-            printf 'The repository is self-contained: it carries the matching core 2.0.3 artifacts alongside the adapters.\n\n'
+            printf 'The repository is self-contained: it carries the matching core %s artifacts alongside the adapters.\n\n' "$VERSION"
             printf 'Offline tarball: download `freeway-ext-repo-%s.tar.gz`, extract it, then use:\n\n' "$VERSION"
             printf '```toml\n[repos.freeway-ext]\ntype = "jeno"\nurl = "/path/to/freeway-ext-repo"\n```\n'
           } > dist/release-notes.md

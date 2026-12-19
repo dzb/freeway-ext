@@ -1,6 +1,6 @@
 [project]
 name = "freeway-cloud-fleet"
-version = "2.0.3"
+version = "2.0.5"
 # migrated from Maven groupId com.jujin8.freeway
 
 [java]
@@ -14,15 +14,15 @@ url = "../vendor"
 max-depth = 8
 
 [deps]
-    "freeway-commons" = "cascade:2.0.3"
-    "freeway-ioc" = "cascade:2.0.3"
-    "freeway-http" = "cascade:2.0.3"
-    "freeway-fleet-protocol" = "cascade:2.0.3"
-    "freeway-cloud" = "cascade:2.0.3"
+    "freeway-commons" = "cascade:2.0.5"
+    "freeway-ioc" = "cascade:2.0.5"
+    "freeway-http" = "cascade:2.0.5"
+    "freeway-fleet-protocol" = "cascade:2.0.5"
+    "freeway-cloud" = "cascade:2.0.5"
     "org.slf4j:slf4j-api" = "2.0.20"
 
 [deps-dev]
-    "freeway-boot" = "cascade:2.0.3"
+    "freeway-boot" = "cascade:2.0.5"
 
 [overrides]
 "org.slf4j:slf4j-api" = "2.0.20"

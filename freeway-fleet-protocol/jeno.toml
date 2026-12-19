@@ -1,6 +1,6 @@
 [project]
 name = "freeway-fleet-protocol"
-version = "2.0.5"
+version = "2.0.6"
 # migrated from Maven groupId com.jujin8.freeway
 
 [java]
@@ -14,5 +14,5 @@ url = "../vendor"
 max-depth = 8
 
 [deps]
-    "freeway-commons" = "cascade:2.0.5"
+    "freeway-commons" = "cascade:2.0.6"
 

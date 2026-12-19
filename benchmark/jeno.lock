@@ -2,59 +2,59 @@
 # jeno-lockfile-version: 4
 [[artifacts]]
 id = "freeway-boot"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-boot/2.0.5/freeway-boot-2.0.5.jar"
-sha256 = "6aa1e5c47b0b1ad2a07f7972f37444e6fda14c73b276e3d5a27dcb2aad6aa45d"
-meta-sha256 = "520237990530ba4361006f96a8fae515d21efad601a8b41e4cb4ba430df25fdb"
+url = "file:../vendor/freeway-boot/2.0.6/freeway-boot-2.0.6.jar"
+sha256 = "c2cd2d1a845957a5ceaea953eb2c13d1bee1e1fe4666f15b3d403014f3cf8c45"
+meta-sha256 = "477e64cbe1d01c2784bedc119c6e563296c2bca58fcb9b7968ff071b6e39ae2f"
 depth = 1
 [[artifacts]]
 id = "freeway-commons"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-commons/2.0.5/freeway-commons-2.0.5.jar"
-sha256 = "e0fcf04fced4aeedc172f0284ea86dad2d8d147c48b4298dd9d81fbe0aa47f9b"
-meta-sha256 = "6c7c66c4b8afd1bdcd7310591befec659b2bf0bd9c83f957f5f77c258778e7d9"
+url = "file:../vendor/freeway-commons/2.0.6/freeway-commons-2.0.6.jar"
+sha256 = "44589fc1dca01bd3a83e311bc46285f3609fa5ea8600dd091bd69d0ceddb8700"
+meta-sha256 = "b1f42a18aa785bb54cf8416001a6f20682996d949e4404d0d8c91d665585b4a3"
 depth = 1
 [[artifacts]]
 id = "freeway-db"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-db/2.0.5/freeway-db-2.0.5.jar"
-sha256 = "3edb3b3268ab8d909b253e1a94f8b97e6ac7e5f97123cd8273034f8fa1673f28"
-meta-sha256 = "8c87f1d7c96a01ab14f5f2fb1f953241be67c8566328951a6c3f2627f426f0b8"
+url = "file:../vendor/freeway-db/2.0.6/freeway-db-2.0.6.jar"
+sha256 = "3f97c603b26902f499f2e17518dd3de8c9d9caa2d80a4740afa20fc775fb8c03"
+meta-sha256 = "ae289d6e3f91bb85a234f1dca13d19c61ddd4340a9a38c41e536f37b09b71d48"
 depth = 1
 [[artifacts]]
 id = "freeway-http"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-http/2.0.5/freeway-http-2.0.5.jar"
-sha256 = "61460372c3299337c88e665c8f8803407cca158cbbee98bfabc09fd0b7dbd09d"
-meta-sha256 = "1f34655dccdda886443e953f4e940d673686b5ff2f6ba3c5e86402debf8bbeea"
+url = "file:../vendor/freeway-http/2.0.6/freeway-http-2.0.6.jar"
+sha256 = "da81ce1da0eb0463e3e9145ed5a3d86c172a7eead356c30a6b303eeafccc4900"
+meta-sha256 = "6e9347ea21f08df012e21e3dab7009ca92ff8ad20e7f03b01170d82cfc3a5244"
 depth = 1
 [[artifacts]]
 id = "freeway-http-jetty"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-http-jetty/2.0.5/freeway-http-jetty-2.0.5.jar"
-sha256 = "d13724da71a4bc08f66a9c0c823d5cc58d4d4db487d33982e09b554b04952360"
-meta-sha256 = "bac62ebe04b50a92df1eb13f056fbe9fcf4626e0d576efb3017b84fab7232b8c"
+url = "file:../vendor/freeway-http-jetty/2.0.6/freeway-http-jetty-2.0.6.jar"
+sha256 = "21097b0af1884751b6bd806167dd74f699fbb76417e3c4979fbdf5103feccccc"
+meta-sha256 = "643decf5f9d9440025c7076b4eb31354d71301288a48c42b426000d8ba7f3508"
 depth = 1
 [[artifacts]]
 id = "freeway-http-undertow"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-http-undertow/2.0.5/freeway-http-undertow-2.0.5.jar"
-sha256 = "99864e45b8b436e555aeff15d26f5c3e8d8e324560309a20ed219df258d173eb"
-meta-sha256 = "ce3c5c55036419154669351d3e6081ddad152cabe2b50f90f36a200251e9aca7"
+url = "file:../vendor/freeway-http-undertow/2.0.6/freeway-http-undertow-2.0.6.jar"
+sha256 = "921baa2c63a6b7f13307ece18989402fdf8850375cff34d4397011e2ede1e317"
+meta-sha256 = "2935abd3340f5907ce21c6c31fb976e7eab00bb30891f21655437f5ccd34998c"
 depth = 1
 [[artifacts]]
 id = "freeway-ioc"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-ioc/2.0.5/freeway-ioc-2.0.5.jar"
-sha256 = "76d4949bdef47fc5555928771d4e82c6fbea0e0721705e5a2c75a9de0d63a778"
-meta-sha256 = "56ab2c94ac835edd8c0f78ff69930f5f234c866d10663c0e1e43e4167cf261a2"
+url = "file:../vendor/freeway-ioc/2.0.6/freeway-ioc-2.0.6.jar"
+sha256 = "d52b9b3f0d8cd5e9cb643e7e4bfa693ebe68cf63cdbdacd846d5007a76fb2c7b"
+meta-sha256 = "89527d8d4d0812b462cbfa633e2e98faf0ce2285baff770babb380de1a4b0390"
 depth = 1
 [[artifacts]]
 id = "io.github.robaho:httpserver"

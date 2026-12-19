@@ -19,27 +19,27 @@ meta-sha256 = "5b8df2699933ea898aa50d4def4fc2226b15e6f4d993e373a16070f7ed480216"
 depth = 1
 [[artifacts]]
 id = "freeway-commons"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-commons/2.0.5/freeway-commons-2.0.5.jar"
-sha256 = "e0fcf04fced4aeedc172f0284ea86dad2d8d147c48b4298dd9d81fbe0aa47f9b"
-meta-sha256 = "6c7c66c4b8afd1bdcd7310591befec659b2bf0bd9c83f957f5f77c258778e7d9"
+url = "file:../vendor/freeway-commons/2.0.6/freeway-commons-2.0.6.jar"
+sha256 = "44589fc1dca01bd3a83e311bc46285f3609fa5ea8600dd091bd69d0ceddb8700"
+meta-sha256 = "b1f42a18aa785bb54cf8416001a6f20682996d949e4404d0d8c91d665585b4a3"
 depth = 1
 [[artifacts]]
 id = "freeway-db"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-db/2.0.5/freeway-db-2.0.5.jar"
-sha256 = "3edb3b3268ab8d909b253e1a94f8b97e6ac7e5f97123cd8273034f8fa1673f28"
-meta-sha256 = "8c87f1d7c96a01ab14f5f2fb1f953241be67c8566328951a6c3f2627f426f0b8"
+url = "file:../vendor/freeway-db/2.0.6/freeway-db-2.0.6.jar"
+sha256 = "3f97c603b26902f499f2e17518dd3de8c9d9caa2d80a4740afa20fc775fb8c03"
+meta-sha256 = "ae289d6e3f91bb85a234f1dca13d19c61ddd4340a9a38c41e536f37b09b71d48"
 depth = 1
 [[artifacts]]
 id = "freeway-ioc"
-version = "2.0.5"
+version = "2.0.6"
 source = "local:../vendor"
-url = "file:../vendor/freeway-ioc/2.0.5/freeway-ioc-2.0.5.jar"
-sha256 = "76d4949bdef47fc5555928771d4e82c6fbea0e0721705e5a2c75a9de0d63a778"
-meta-sha256 = "56ab2c94ac835edd8c0f78ff69930f5f234c866d10663c0e1e43e4167cf261a2"
+url = "file:../vendor/freeway-ioc/2.0.6/freeway-ioc-2.0.6.jar"
+sha256 = "d52b9b3f0d8cd5e9cb643e7e4bfa693ebe68cf63cdbdacd846d5007a76fb2c7b"
+meta-sha256 = "89527d8d4d0812b462cbfa633e2e98faf0ce2285baff770babb380de1a4b0390"
 depth = 1
 [[artifacts]]
 id = "org.slf4j:slf4j-api"

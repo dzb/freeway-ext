@@ -14,8 +14,8 @@ url = "../../vendor"
 max-depth = 8
 
 [deps]
-    "freeway-ioc" = "cascade:2.0.5"
-    "freeway-boot" = "cascade:2.0.5"
-    "freeway-http" = "cascade:2.0.5"
-    "freeway-cloud" = "cascade:2.0.5"
-    "freeway-fleet-server" = "cascade:2.0.5"
+    "freeway-ioc" = "cascade:2.0.6"
+    "freeway-boot" = "cascade:2.0.6"
+    "freeway-http" = "cascade:2.0.6"
+    "freeway-cloud" = "cascade:2.0.6"
+    "freeway-fleet-server" = "cascade:2.0.6"

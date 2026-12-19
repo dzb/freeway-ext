@@ -1,13 +1,13 @@
 # Changelog
 
-## 2.0.5 - unreleased
+## 2.0.6 - 2026-12-19
 
 ### Changed
 
-- **Core compatibility train moves to 2.0.5**: the parent version and
-  `freeway.version` move from `2.0.3` to `2.0.5`, matching core 2.0.5. Every
+- **Core compatibility train moves to 2.0.6**: the parent version and
+  `freeway.version` move from `2.0.3` to `2.0.6`, matching core 2.0.6. Every
   module POM, Jeno manifest/lockfile, the standalone benchmark and demo, and
-  `build.sh` now target core 2.0.5.
+  `build.sh` now target core 2.0.6.
 - **HTTP metrics moved to `freeway-http`**: `MetricsDefault` imports follow
   core's `com.jujin.freeway.http.metrics` package in the Fleet client and
   server tests.

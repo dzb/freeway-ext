@@ -1,6 +1,6 @@
 [project]
 name = "freeway-mq-kafka"
-version = "2.0.5"
+version = "2.0.6"
 # migrated from Maven groupId com.jujin8.freeway
 
 [java]
@@ -15,10 +15,10 @@ max-depth = 8
 
 [deps]
     "org.slf4j:slf4j-api" = "2.0.20"
-    "freeway-ioc" = "cascade:2.0.5"
-    "freeway-cloud" = "cascade:2.0.5"
+    "freeway-ioc" = "cascade:2.0.6"
+    "freeway-cloud" = "cascade:2.0.6"
     "org.apache.kafka:kafka-clients" = "4.4.0"
-    "freeway-commons" = "cascade:2.0.5"
+    "freeway-commons" = "cascade:2.0.6"
 
 
 [overrides]

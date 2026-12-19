@@ -1,12 +1,12 @@
 ## Freeway Ext
 
-[![Core](https://img.shields.io/badge/core-2.0.5-blue)](https://github.com/dzb/freeway) [![JDK](https://img.shields.io/badge/JDK-25%2B-orange)](https://jdk.java.net/25/) [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Core](https://img.shields.io/badge/core-2.0.6-blue)](https://github.com/dzb/freeway) [![JDK](https://img.shields.io/badge/JDK-25%2B-orange)](https://jdk.java.net/25/) [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 Adapters and integrations for the [Freeway](https://github.com/dzb/freeway)
 framework, built against the core version pinned in `<freeway.version>`
-(currently `2.0.5`).
+(currently `2.0.6`).
 
-**Latest release: 2.0.3** — [release notes](docs/releases/release-notes-2.0.3.md)
+**Latest release: 2.0.6** — [release notes](docs/releases/release-notes-2.0.6.md)
 
 [Documentation](docs/README.md) · [Modules](#modules) · [HTTP adapters](#http-adapters) · [Kafka adapter](#kafka-adapter) · [Build](#build)
 
@@ -264,11 +264,11 @@ type = "jeno"
 url = "https://dzb.github.io/freeway-ext/"
 
 [deps]
-"freeway-http-undertow" = "freeway-ext:2.0.3"
+"freeway-http-undertow" = "freeway-ext:2.0.6"
 ```
 
 The repository is self-contained: it also carries the matching core artifacts.
-For an offline mirror, download `freeway-ext-repo-2.0.3.tar.gz` from the
+For an offline mirror, download `freeway-ext-repo-2.0.6.tar.gz` from the
 release, extract it, and point the same repository at the directory.
 
 ### Build

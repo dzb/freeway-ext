@@ -1,6 +1,6 @@
 [project]
 name = "freeway-http-adapter-testkit"
-version = "2.0.5"
+version = "2.0.6"
 # migrated from Maven groupId com.jujin8.freeway
 
 [java]
@@ -14,8 +14,8 @@ url = "../vendor"
 max-depth = 8
 
 [deps]
-    "freeway-commons" = "cascade:2.0.5"
-    "freeway-ioc" = "cascade:2.0.5"
-    "freeway-http" = "cascade:2.0.5"
-    "freeway-cloud" = "cascade:2.0.5"
+    "freeway-commons" = "cascade:2.0.6"
+    "freeway-ioc" = "cascade:2.0.6"
+    "freeway-http" = "cascade:2.0.6"
+    "freeway-cloud" = "cascade:2.0.6"
     "org.junit.jupiter:junit-jupiter-api" = "6.1.3"

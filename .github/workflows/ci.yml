@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to validate (for example 2.0.5); dispatch is a dry run'
+        description: 'Version to validate (for example 2.0.6); dispatch is a dry run'
         required: true
         type: string
 

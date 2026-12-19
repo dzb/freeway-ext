@@ -42,7 +42,7 @@
         <jetty.version>12.1.14</jetty.version>
         <kafka.version>4.4.0</kafka.version>
         <hikari.version>7.1.0</hikari.version>
-        <sqlite.version>3.54.1.0</sqlite.version>
+        <sqlite.version>3.55.0.0</sqlite.version>
         <h2.version>2.5.252</h2.version>
         <fabric8.kubernetes.version>8.0.0</fabric8.kubernetes.version>
         <robaho.version>1.0.29</robaho.version>

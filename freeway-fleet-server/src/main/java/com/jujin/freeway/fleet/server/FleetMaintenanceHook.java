@@ -29,11 +29,11 @@ final class FleetMaintenanceHook implements RuntimeHook {
 
   @Override
   public void start(Container container) {
-    long interval = options.evictionInterval().toMillis();
+    long interval = TimeUnit.NANOSECONDS.convert(options.evictionInterval());
     scheduler =
         Executors.newSingleThreadScheduledExecutor(
             Thread.ofPlatform().daemon().name("fleet-store-eviction").factory());
-    scheduler.scheduleWithFixedDelay(this::evict, interval, interval, TimeUnit.MILLISECONDS);
+    scheduler.scheduleWithFixedDelay(this::evict, interval, interval, TimeUnit.NANOSECONDS);
   }
 
   void evict() {

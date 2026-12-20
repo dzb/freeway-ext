@@ -29,16 +29,16 @@ public final class H2LeaseStore implements LeaseStore, AutoCloseable {
 
   private static final String SCHEMA =
       """
-        CREATE TABLE IF NOT EXISTS fleet_instance (
-            service_id VARCHAR(255) NOT NULL,
-            instance_id VARCHAR(255) NOT NULL,
-            instance_json CLOB NOT NULL,
-            live BOOLEAN NOT NULL,
-            ready BOOLEAN NOT NULL,
-            last_seen_ms BIGINT NOT NULL,
-            PRIMARY KEY (service_id, instance_id)
-        )
-        """;
+      CREATE TABLE IF NOT EXISTS fleet_instance (
+          service_id VARCHAR(255) NOT NULL,
+          instance_id VARCHAR(255) NOT NULL,
+          instance_json CLOB NOT NULL,
+          live BOOLEAN NOT NULL,
+          ready BOOLEAN NOT NULL,
+          last_seen_ms BIGINT NOT NULL,
+          PRIMARY KEY (service_id, instance_id)
+      )
+      """;
 
   private final Connection connection;
   private final JsonCodec codec;
@@ -77,7 +77,7 @@ public final class H2LeaseStore implements LeaseStore, AutoCloseable {
   @Override
   public synchronized void register(ServiceInstance instance, ServiceHealth health) {
     String json = codec.toJson(instance);
-    long now = Instant.now().toEpochMilli();
+    long lastSeen = health.lastSeen().toEpochMilli();
     try {
       int updated =
           update(
@@ -86,7 +86,7 @@ public final class H2LeaseStore implements LeaseStore, AutoCloseable {
               json,
               health.live(),
               health.ready(),
-              now,
+              lastSeen,
               instance.serviceId(),
               instance.instanceId());
       if (updated == 0) {
@@ -99,7 +99,7 @@ public final class H2LeaseStore implements LeaseStore, AutoCloseable {
             json,
             health.live(),
             health.ready(),
-            now);
+            lastSeen);
       }
     } catch (SQLException e) {
       throw failure("register", e);

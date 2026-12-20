@@ -60,6 +60,51 @@ class KafkaEventsDedupTest {
   }
 
   @Test
+  void objectAndTextOnTheSameTopicReachOnlyTheirMatchingHandlers() {
+    try (var plane = planeWithWindow(0)) {
+      List<String> text = new ArrayList<>();
+      List<PlainTestEvent> typed = new ArrayList<>();
+      plane.subscribe("orders", String.class, text::add);
+      plane.subscribe("orders", PlainTestEvent.class, typed::add);
+      plane.handle(record("1", "{\"value\":\"typed\"}"));
+      plane.handle(record("2", "\"text\""));
+      assertEquals(List.of("text"), text);
+      assertEquals(List.of(new PlainTestEvent("typed")), typed);
+    }
+  }
+
+  @Test
+  void independentCloudEventSourcesCanUseTheSameId() {
+    try (var plane = planeWithWindow(16)) {
+      List<String> received = new ArrayList<>();
+      plane.subscribe("orders", String.class, received::add);
+      var first = record("1", "\"first\"");
+      var second = record("1", "\"second\"");
+      KafkaHeaders.put(first.headers(), KafkaHeaders.CE_SOURCE, "urn:orders:east");
+      KafkaHeaders.put(second.headers(), KafkaHeaders.CE_SOURCE, "urn:orders:west");
+
+      plane.handle(first);
+      plane.handle(second);
+      plane.handle(first);
+      plane.handle(second);
+
+      assertEquals(List.of("first", "second"), received);
+      assertEquals(2, plane.stats().duplicatesDropped());
+    }
+  }
+
+  @Test
+  void primitiveSubscriptionReceivesItsDecodedValue() {
+    try (var plane = planeWithWindow(0)) {
+      List<Integer> received = new ArrayList<>();
+      plane.subscribe("orders", int.class, received::add);
+      plane.handle(record("1", "42"));
+      assertEquals(List.of(42), received);
+      assertEquals(0, plane.stats().handlerFailures());
+    }
+  }
+
+  @Test
   void duplicateRedeliveryIsSuppressed() {
     KafkaEvents plane = planeWithWindow(16);
     List<Object> received = new ArrayList<>();

@@ -49,6 +49,32 @@ class KafkaEventsSendTest {
   }
 
   @Test
+  void senderWithoutPollingTopicsDoesNotRequireConsumerConfiguration() {
+    var config =
+        KafkaConfig.of("localhost:9092", null, "sender", "", "skip", "", "", 1, 0, 1, true, 0);
+    var producer =
+        new MockProducer<String, byte[]>(
+            true, null, new StringSerializer(), new ByteArraySerializer());
+    try (var plane = new KafkaEvents(config, new JsonCodecDefault(), producer)) {
+      plane.start();
+      plane.send("orders", "outbound");
+      assertEquals(1, producer.history().size());
+    }
+  }
+
+  @Test
+  void serializationFailureCountsAsAnUnsentEvent() {
+    var producer =
+        new MockProducer<String, byte[]>(
+            true, null, new StringSerializer(), new ByteArraySerializer());
+    try (var plane = newPlane("", producer)) {
+      plane.send("orders", Double.NaN);
+      assertTrue(producer.history().isEmpty());
+      assertEquals(1, plane.stats().sendFailures());
+    }
+  }
+
+  @Test
   void sendDoesNotThrowWhenTheProducerRejectsTheRecord() {
     // send is fire-and-forget by contract: KafkaProducer.send signals failures
     // both synchronously and through the callback, and neither may surface on

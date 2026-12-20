@@ -93,10 +93,10 @@ class CrossJvmEventTest {
           "the other JVM must receive both events over the broker: " + subscriberLog);
       String received = String.join("\n", subscriberLog);
       assertTrue(
-          received.contains("RECEIVED class CrossJvmOrder[orderId=order-42, amount=7]"),
+          received.contains("RECEIVED typed CrossJvmOrder[orderId=order-42, amount=7]"),
           "the class event must be rebuilt in the consumer JVM: " + received);
       assertTrue(
-          received.contains("RECEIVED topic hello-from-the-publisher"),
+          received.contains("RECEIVED string hello-from-the-publisher"),
           "the string-topic event must arrive under its local topic: " + received);
     } finally {
       subscriber.destroyForcibly();

@@ -61,6 +61,40 @@ class HikariPoolIntegrationTest {
   }
 
   @Test
+  void anotherHikariPoolCannotReleaseOrInvalidateTheBorrowersHandle() throws Exception {
+    try (var owner = new HikariPool(singleConnectionConfig(newDb()));
+        var other = new HikariPool(singleConnectionConfig(newDb()))) {
+      var handle = owner.borrow();
+      try {
+        assertThrows(SqlException.class, () -> other.release(handle));
+        assertThrows(SqlException.class, () -> other.invalidate(handle));
+        assertTrue(handle.connection().isValid(1));
+        assertEquals(1, owner.stats().active());
+      } finally {
+        owner.release(handle);
+      }
+    }
+  }
+
+  @Test
+  void invalidationOfAReturnedHandleDoesNotEvictTheNextLease() throws Exception {
+    try (var pool = new HikariPool(singleConnectionConfig(newDb()))) {
+      var first = pool.borrow();
+      var physical = first.connection().unwrap(org.h2.jdbc.JdbcConnection.class);
+      pool.release(first);
+      var second = pool.borrow();
+      pool.invalidate(first);
+      pool.release(second);
+      var third = pool.borrow();
+      try {
+        assertEquals(physical, third.connection().unwrap(org.h2.jdbc.JdbcConnection.class));
+      } finally {
+        pool.release(third);
+      }
+    }
+  }
+
+  @Test
   void pingAndStatsReflectHikariPool() {
     PoolConfig config = PoolConfig.defaults(newDb(), "sa", "");
     HikariPool pool = new HikariPool(config);

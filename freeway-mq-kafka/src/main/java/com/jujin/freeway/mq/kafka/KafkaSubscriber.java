@@ -75,6 +75,8 @@ final class KafkaSubscriber implements AutoCloseable {
   private final boolean suppressOwn;
   private volatile boolean running;
   private volatile Thread pollThread;
+  // Guard the handoff from interruptible poll/backoff work to Kafka's close.
+  private boolean closingConsumer;
 
   /**
    * Machinery constructor — {@link KafkaEvents#start()} builds the real one; tests inject a mock
@@ -173,6 +175,10 @@ final class KafkaSubscriber implements AutoCloseable {
     } finally {
       // The consumer is only ever closed from this thread; close() never
       // touches it concurrently (KafkaConsumer is not thread-safe).
+      synchronized (this) {
+        closingConsumer = true;
+        Thread.interrupted(); // our stop signal must not abort the Kafka group leave
+      }
       try {
         consumer.close(CloseOptions.timeout(CLOSE_TIMEOUT));
       } catch (Exception ex) {
@@ -388,16 +394,13 @@ final class KafkaSubscriber implements AutoCloseable {
   @Override
   public void close() {
     running = false;
-    consumer.wakeup();
     Thread thread = pollThread;
-    if (thread != null) {
-      // Interrupt the poll loop so it cannot linger in a bounded backoff
-      // sleep (up to 60 s), commitSync (10 s), or DLQ send (10 s) after
-      // close(); both interrupt handlers terminate cleanly without
-      // committing. Without this, close() would return after the join
-      // timeout while the loop still delivers into a closing plane
-      // and may hit the already-closed DLQ producer.
-      thread.interrupt();
+    synchronized (this) {
+      if (thread != null && !closingConsumer) {
+        consumer.wakeup();
+        // A wakeup releases poll; an interrupt also releases retry sleeps and DLQ waits.
+        thread.interrupt();
+      }
     }
     if (thread == null) {
       // Never started (e.g. no topics configured) — safe to close here.
